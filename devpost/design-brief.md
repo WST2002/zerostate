@@ -1,0 +1,95 @@
+---
+status: approved
+---
+
+# Design brief: ZeroState
+
+## The one spatial moment
+I stand in front of a hydraulic press and pinch STOP. It goes quiet, but three red lines on the outside of the machine keep pulsing: the power cable, the pressure hose and the heavy ram on top. The machine is OFF, but it is not safe yet. I walk around it, isolate and lock each energy source, release or block what is stored, then verify zero energy before I touch anything.
+
+## Why it belongs on glasses
+- Uses: draws in the world, leaves your body free.
+- Why it's better than the phone or laptop version: the danger is shown on the machine itself, where I will put my hands, at real size, and I have to walk around the machine to find each source, like on a real job. Both hands stay free for the lock and tools. New maintenance technicians and ITI students usually train on unplugged classroom machines and never see trapped pressure or a suspended load.
+
+## Product or overlay
+- Type: product. It is a lockout/tagout trainer on one stand-in machine.
+- What the real version would sense: in real use it would sit over a real machine; this version senses nothing.
+- Stand-in for the preview: a virtual hydraulic press built from simple shapes, about 1.8 m wide overall (open frame 1.2 m plus side-mounted disconnect, wall feed and hydraulic unit) *(changed)*, 1.6 m tall, about 1.2 m deep including the control post *(changed, was 1.1 m)*, on the floor 2.0 m in front of the user *(changed, was 1.5 m)*, placed automatically at start (no setup screen). Open frame built from thin beams (two slim side columns, a thin crown beam with the cylinder on top, a narrow bed plate, the ram between) so it reads as lines with clear gaps and the room shows through; no large flat panels *(changed)*. Light sea-green frame with yellow edge trim, light steel ram, yellow control box and disconnect, red controls *(changed, was grey/green body)*. Values (480 V, 2,400 psi, 450 kg) are illustrative for a fictional machine.
+
+## Where things live
+- Where the user is looking during the main task: at the part of the machine they are working on, at chest to waist height, about arm's length away (they walk up to each side).
+- Energy lines: run OUTSIDE the machine like on a real one, no x-ray or see-through effect, about 4 cm thick, bright and unlit *(changed)*. Power: wall → disconnect → cable down the right side and along under the bed to the motor *(changed: the motor now sits under the bed so the cable is visible from the start view)*. Pressure: hose → cylinder. Gravity: the ram on top with downward arrows.
+- Control box (front, right of the ram): one big STOP button (bright red face) above one big Try start button (light face) *(changed: side by side before; faces brightened so they do not vanish on the additive display)*, about 1.1 m high (default), each about 8 cm across (default). STOP is in view from the start position.
+- Electrical, 480 V: disconnect switch on the right side at chest height, about 1.3 m, on a small bracket about 30 cm out from the right column and 25 cm forward, so nothing sits behind it when you stand at the right side (wall feed pole further back) *(changed)*. Padlock + tag appear on it when locked.
+- Hydraulic, 2,400 psi: ball valve at the back left, about 1.1 m high, and a bleed valve below it at about 0.8 m. Padlock appears on the ball valve when closed.
+- Gravity, 450 kg ram: on top of the machine, held about 40 cm above its rest position (default). The steel safety block (about 15 × 15 × 30 cm, default) sits on a bracket on the left side at about 1.0 m, 8 cm forward of the frame so it starts at the same distance from the start position as the slot and a mouse drag carries it straight in *(changed)*.
+- Labels: one small label per part, 5 words max, right next to the part, never in front of the face. Examples: "480 V live", "2400 psi trapped", "450 kg suspended".
+
+## Hands and input
+- STOP: pinch the big button on the control box.
+- Disconnect: pinch it; the lever moves to OFF (short animation), a clunk, the lock and tag appear.
+- Ball valve: pinch it; the lock appears, the line turns amber (pressure still trapped).
+- Bleed valve: pinch it; hiss, the pressure line turns grey.
+- Safety block: grab it, move it under the ram and release; it snaps into place if released within 10 cm of the slot, otherwise it stays where it was dropped.
+- Try start: pinch the big button on the control box.
+- Pinch only plus one grab. No custom gestures, no voice.
+- Targets are big and highlight when aimed at.
+- Voice (if any) and the button that does the same job: none.
+
+## When things show
+- Machine at start: running, with motor hum. Only STOP is active.
+- Energy lines: red after STOP → amber for trapped pressure → grey when that source is safe → the whole machine turns green at the end.
+- Labels: appear only when I am near that part (within about 1.2 m, default) and disappear when that energy is at zero.
+- Lock and tag: hidden until that source is locked, then stay visible.
+- Final message: "Zero energy verified · Training simulation", light text on two lines, large enough to read from 2 m (still small next to the machine), just above and left of the control box, beside the cylinder, so it stays in view *(changed)*, only after a successful Try start.
+- Sounds: motor hum while running; silence plus a low pulse after STOP; clunk for the lock; hiss for the bleed; thud when the block snaps; alarm if Try start is pressed too early.
+- If something needs attention out of view: the low pulse after STOP, and on an early Try start the live line flashes red with the alarm. No arrows.
+
+## Done criteria
+Each one can be checked in Lens Studio's preview.
+1. After STOP the motor sound stops but all three lines are still red.
+2. Pinching the disconnect turns the power line grey and shows a lock and tag.
+3. Closing the pressure valve turns its line amber; only the bleed valve turns it grey.
+4. Dropping the block under the ram turns the ram line grey.
+5. Try start with any line still live sets off the alarm and flashes that line; with all three safe, nothing moves and the machine turns green with "Zero energy verified".
+
+## Out of scope
+- More than one machine, levels, scores, badges or a score screen.
+- X-ray / see-through effects, machine shaking.
+- Real valve rotation physics (pinch = short animation; only the block is drag-and-snap).
+- Voice-over inside the Lens, AI, recognizing a real machine, marker or image tracking.
+- AI-generated 3D models, textures, icons or music: no Snap login, so build only from primitive shapes and simple materials, with our own synthesized WAV sound effects.
+
+## Risks and open questions
+- At 1.8 m wide and 1.5 m away the whole machine does not fit in the glasses' narrow view at once. Kept on purpose: walking around the machine to each source is part of the training. Each task area (control box, right side, back left, top/left bracket) should fit in view when standing at it.
+- Real lockout procedures are machine-specific, and real verification is more than pressing Try start. The Lens says "Training simulation" and does not claim to replace a real procedure.
+- Feel unproven: comfort over time, real hand tracking on small valves, how it reads on top of a real machine.
+
+## Build notes for CLAD
+- Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.
+- Use Spectacles Interaction Kit (SIK) and UI Kit for all interactions, so they work with the mouse in Interactive Preview and with LEAF.
+- Build any stand-in exactly as described above, and keep it obvious in the scene.
+- Use real-world scale in centimeters. Keep content inside the user's view during the main task.
+- The display is additive: black renders as transparent. Don't rely on black or very dark content to be seen; keep text light and readable from where the user stands.
+- Get the basic flow working first, then add detail.
+- Write LEAF scenarios for each done criterion, run them in preview, and report which pass. Say which criteria have no test.
+- Don't record, identify, or follow people.
+
+## After the build: judge it
+This part is for you, after CLAD finishes.
+
+1. **Does it work?** Ask your agent which LEAF tests passed and which done criteria have no test.
+2. **Walk around it.** Open the preview in Interactive Preview. Use WASD to move, Q and E to go down and up, and right-drag (or hold Shift) to look around. Clicking acts as a pinch. Stand where a user would and look at the task.
+3. **Ask the three questions.**
+   - Does it use what I'm looking at?
+   - Does it put something in my space, where it belongs?
+   - Does it free my hands or let me keep my eyes up?
+   - Would it be just as good on a phone? If so, what would make it need the glasses?
+4. **Check comfort.**
+   - Everything I need is in view while I do the task. Nothing sits at the edges, behind me, or stuck to my face.
+   - Every control is within reach of someone standing there.
+   - Text reads easily from where I stand. No dark UI disappearing.
+   - Things show when needed and get out of the way.
+5. **Label what you know.** Write "logic proven" next to anything the tests and preview show working, and "feel unproven" next to anything only real glasses could tell you (comfort over time, real hand tracking, real recognition).
+6. **Fix with design notes, not code.** Tell your agent what to change in design terms, for example: "Move the step card 15 cm lower and next to the pan. Make the Next button twice as big. Re-run the tests." If a fix takes under a minute, like nudging a panel, do it yourself in the scene.
+7. **Submit.** Record a video under 3 minutes of your Lens in the preview, public on YouTube. Make your repo public with your Lens Studio project and this `devpost/` folder. Details are on the hackathon site: https://learn-specs.devpost.com/resources
