@@ -1,0 +1,50 @@
+- !<AssetImportMetadata/61142e00-1582-4ed1-8e63-3f2281b71dc4>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 6d22ed64-86d9-4396-a007-837650044d23
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 6d22ed64-86d9-4396-a007-837650044d23
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 87e5276a-3262-4926-b741-cd07aab2c241
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/87e5276a-3262-4926-b741-cd07aab2c241>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 31cfa58b-b82a-488f-a8cc-57f57e84a9d5
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    autoRun: false
+    scenarioFilter: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - autoRun: false
+      scenarioFilter: ""
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input bool autoRun {"hint":"Run all LEAF scenarios automatically when the preview starts"}'
+    - '// @input string scenarioFilter {"hint":"Run only the scenario with this id (empty = run every registered scenario)"}'
