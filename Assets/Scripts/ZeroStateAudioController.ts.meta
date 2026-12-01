@@ -1,0 +1,78 @@
+- !<AssetImportMetadata/ff53d7da-a4c7-4b4d-bba7-061d59766998>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 9ad8f33a-8ae1-4cdf-850e-bd640b6ce462
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 9ad8f33a-8ae1-4cdf-850e-bd640b6ce462
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 7e217556-c543-46d0-9da9-87083f6748f6
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/7e217556-c543-46d0-9da9-87083f6748f6>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: dea1cf75-a62b-4d74-9b7d-6e91a1ce4654
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    alarm: false
+    clunk: false
+    effectsVolume: false
+    hiss: false
+    humVolume: false
+    lowPulse: false
+    motorHum: false
+    pulseVolume: false
+    thud: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - motorHum: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      lowPulse: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      clunk: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      hiss: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      thud: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      alarm: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      humVolume: 0.600000
+      pulseVolume: 0.500000
+      effectsVolume: 0.900000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">ZeroStateAudioController – sound cues</span>"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"References"}'
+    - '// @input Asset.AudioTrackAsset motorHum {"hint":"Looping motor hum while the press runs"}'
+    - '// @input Asset.AudioTrackAsset lowPulse {"hint":"Looping low pulse after STOP while energy remains"}'
+    - '// @input Asset.AudioTrackAsset clunk {"hint":"Clunk when a lock is applied"}'
+    - '// @input Asset.AudioTrackAsset hiss {"hint":"Hiss when the bleed valve releases pressure"}'
+    - '// @input Asset.AudioTrackAsset thud {"hint":"Thud when the safety block snaps under the ram"}'
+    - '// @input Asset.AudioTrackAsset alarm {"hint":"Alarm when Try start is pressed too early"}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"Settings"}'
+    - '// @input float humVolume = 0.6 {"hint":"Volume of the motor hum (0-1)", "widget":"slider", "min":0, "max":1, "step":0.05}'
+    - '// @input float pulseVolume = 0.5 {"hint":"Volume of the low pulse after STOP (0-1)", "widget":"slider", "min":0, "max":1, "step":0.05}'
+    - '// @input float effectsVolume = 0.9 {"hint":"Volume of one-shot cues: clunk, hiss, thud, alarm (0-1)", "widget":"slider", "min":0, "max":1, "step":0.05}'
+    - '// @ui {"widget":"group_end"}'

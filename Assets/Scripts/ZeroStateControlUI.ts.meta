@@ -1,0 +1,78 @@
+- !<AssetImportMetadata/85c0ee4f-cb97-4185-b3f4-fdaed9079e6c>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> edc21158-a0ec-437e-80ce-727602803993
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> edc21158-a0ec-437e-80ce-727602803993
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 6f36c073-643d-44d8-a8aa-48d6c03099e0
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/6f36c073-643d-44d8-a8aa-48d6c03099e0>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 8a3e7c15-3745-4cea-b01a-0e8cbf64a083
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    buttonDiameterCm: false
+    buttonSpacingCm: false
+    captionSize: false
+    finalMessage: false
+    finalMessageColor: false
+    finalMessageOffset: false
+    finalMessageSize: false
+    stackVertically: false
+    stopLabel: false
+    tryStartLabel: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - buttonDiameterCm: !<float> 8.000000
+      buttonSpacingCm: !<float> 16.000000
+      stackVertically: true
+      captionSize: !<float> 90.000000
+      stopLabel: STOP
+      tryStartLabel: TRY START
+      finalMessage: Zero energy verified · Training simulation
+      finalMessageColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.550000, w: 1.000000}
+      finalMessageOffset: !<Vec3> {x: -38.000000, y: 8.000000, z: 0.000000}
+      finalMessageSize: !<float> 72.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">ZeroStateControlUI – control box buttons</span>"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"Settings"}'
+    - '// @input float buttonDiameterCm = 8 {"hint":"Diameter of the STOP and Try start buttons, in cm", "widget":"slider", "min":4, "max":14, "step":0.5}'
+    - '// @input float buttonSpacingCm = 18 {"hint":"Distance between the two button centres, in cm", "widget":"slider", "min":8, "max":30, "step":0.5}'
+    - '// @input bool stackVertically = true {"hint":"Stack STOP above Try start (narrow control box) instead of side by side"}'
+    - '// @input float captionSize = 90 {"hint":"Text size of the button captions (font size)", "widget":"slider", "min":40, "max":160, "step":2}'
+    - '// @input string stopLabel = "STOP" {"hint":"Caption above the STOP button"}'
+    - '// @input string tryStartLabel = "TRY START" {"hint":"Caption above the Try start button"}'
+    - '// @input string finalMessage = "Zero energy verified\nTraining simulation" {"hint":"Final message shown after a successful Try start (a line break starts a new line)"}'
+    - '// @input vec4 finalMessageColor = "{0.9, 1.0, 0.9, 1.0}" {"hint":"Colour of the final message (keep it light: the display is additive)", "widget":"color"}'
+    - '// @input vec3 finalMessageOffset = {-12,44,0} {"hint":"Final message position relative to this object, in cm (above and left of the control box by default, so it stays in view)"}'
+    - '// @input float finalMessageSize = 140 {"hint":"Text size of the final message (font size)", "widget":"slider", "min":30, "max":240, "step":2}'
+    - '// @ui {"widget":"group_end"}'

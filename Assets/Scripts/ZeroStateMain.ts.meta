@@ -1,0 +1,99 @@
+- !<AssetImportMetadata/4348cc46-7e6f-46e0-abd0-c064a1e18997>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> b519d31b-4c25-429e-89e7-9b598571805f
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> b519d31b-4c25-429e-89e7-9b598571805f
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 5323354b-6d8a-4700-8ec1-e0554a164926
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/5323354b-6d8a-4700-8ec1-e0554a164926>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: e3daae3d-59b8-48bb-ab57-d27b8ab9c835
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    audio: false
+    autoPlace: false
+    controlUI: false
+    debugColliders: false
+    eyeHeightCm: false
+    flashSeconds: false
+    labelsUI: false
+    liveColor: false
+    machineRoot: false
+    placeDistanceCm: false
+    safeColor: false
+    snapDistanceCm: false
+    trappedColor: false
+    verifiedColor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - machineRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      controlUI: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      labelsUI: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      audio: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      autoPlace: true
+      placeDistanceCm: !<float> 150.000000
+      eyeHeightCm: !<float> 160.000000
+      snapDistanceCm: !<float> 10.000000
+      flashSeconds: !<float> 2.000000
+      liveColor: !<Vec4> {x: 1.000000, y: 0.120000, z: 0.080000, w: 1.000000}
+      trappedColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.050000, w: 1.000000}
+      safeColor: !<Vec4> {x: 0.550000, y: 0.570000, z: 0.600000, w: 1.000000}
+      verifiedColor: !<Vec4> {x: 0.250000, y: 1.000000, z: 0.400000, w: 1.000000}
+      debugColliders: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">ZeroStateMain – lockout/tagout trainer</span>"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"References"}'
+    - '// @input SceneObject machineRoot {"hint":"Root of the authored hydraulic press (ZeroStateMachine)"}'
+    - '// @input AssignableType_1 controlUI {"hint":"Control box UI (STOP / Try start). Found under the machine when left empty"}'
+    - '// @input AssignableType_2 labelsUI {"hint":"Proximity labels UI. Found under the machine when left empty"}'
+    - '// @input AssignableType_3 audio {"hint":"Audio cue controller. Found under the machine when left empty"}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"Placement"}'
+    - '// @input bool autoPlace = true {"hint":"Place the press in front of the user automatically at start"}'
+    - '// @input float placeDistanceCm = 200 {"hint":"Distance from the user to the press centre, in cm", "widget":"slider", "min":80, "max":300, "step":5}'
+    - '// @input float eyeHeightCm = 160 {"hint":"Assumed eye height above the floor, in cm (the press stands on the floor)", "widget":"slider", "min":100, "max":200, "step":1}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"Settings"}'
+    - '// @input float snapDistanceCm = 10 {"hint":"Safety block snaps into the slot when released within this distance, in cm", "widget":"slider", "min":2, "max":30, "step":1}'
+    - '// @input float flashSeconds = 2 {"hint":"Seconds the live lines flash after an early Try start", "widget":"slider", "min":0.5, "max":5, "step":0.1}'
+    - '// @input vec4 liveColor = "{1.0, 0.12, 0.08, 1.0}" {"hint":"Line colour: energy live", "widget":"color"}'
+    - '// @input vec4 trappedColor = "{1.0, 0.62, 0.05, 1.0}" {"hint":"Line colour: pressure isolated but still trapped", "widget":"color"}'
+    - '// @input vec4 safeColor = "{0.55, 0.57, 0.6, 1.0}" {"hint":"Line colour: source at zero energy", "widget":"color"}'
+    - '// @input vec4 verifiedColor = "{0.25, 1.0, 0.4, 1.0}" {"hint":"Machine colour after zero energy is verified", "widget":"color"}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"Debug"}'
+    - '// @input bool debugColliders {"hint":"Draw every part collider as a wireframe"}'
+    - '// @ui {"widget":"group_end"}'

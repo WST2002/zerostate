@@ -1,0 +1,57 @@
+- !<AssetImportMetadata/30421b1f-09ae-4c9a-98cb-4f5493e1bcf9>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> d7bcbc50-fb42-44bc-897b-af6887227210
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> d7bcbc50-fb42-44bc-897b-af6887227210
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 4aad56bf-b408-4900-8284-a7647c846234
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/4aad56bf-b408-4900-8284-a7647c846234>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 0c99c60d-5cf5-4ce5-8eca-84ad2f0ae72d
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    labelColor: false
+    labelTextSize: false
+    showDistanceCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - showDistanceCm: !<float> 120.000000
+      labelTextSize: !<float> 80.000000
+      labelColor: !<Vec4> {x: 1.000000, y: 0.550000, z: 0.450000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">ZeroStateLabelsUI – proximity energy labels</span>"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"Settings"}'
+    - '// @input float showDistanceCm = 120 {"hint":"Labels appear when the user is within this horizontal distance of the part, in cm", "widget":"slider", "min":50, "max":300, "step":5}'
+    - '// @input float labelTextSize = 110 {"hint":"Text size of each label (font size)", "widget":"slider", "min":30, "max":160, "step":2}'
+    - '// @input vec4 labelColor = "{1.0, 0.8, 0.72, 1.0}" {"hint":"Label colour (keep it light: black renders transparent on Specs)", "widget":"color"}'
+    - '// @ui {"widget":"group_end"}'
