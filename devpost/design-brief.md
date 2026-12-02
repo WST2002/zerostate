@@ -19,31 +19,32 @@ I stand in front of a hydraulic press and pinch STOP. It goes quiet, but three r
 ## Where things live
 - Where the user is looking during the main task: at the part of the machine they are working on, at chest to waist height, about arm's length away (they walk up to each side).
 - Energy lines: run OUTSIDE the machine like on a real one, no x-ray or see-through effect, about 4 cm thick, bright and unlit *(changed)*. Power: wall → disconnect → cable down the right side and along under the bed to the motor *(changed: the motor now sits under the bed so the cable is visible from the start view)*. Pressure: hose → cylinder. Gravity: the ram on top with downward arrows.
-- Control box (front, right of the ram): one big STOP button (bright red face) above one big Try start button (light face) *(changed: side by side before; faces brightened so they do not vanish on the additive display)*, about 1.1 m high (default), each about 8 cm across (default). STOP is in view from the start position.
+- Control box (front, right of the ram): one big STOP button (bright red face) above one big Try start button (light face) *(changed: side by side before; faces brightened so they do not vanish on the additive display)*, about 1.1 m high (default), each about 8 cm across (default). STOP is in view from the start position. Each button is centred exactly on its disc *(changed)*. An inactive button has a dim face: TRY START is dim until STOP, STOP is dim after it is pressed *(changed)*.
 - Electrical, 480 V: disconnect switch on the right side at chest height, about 1.3 m, on a small bracket about 30 cm out from the right column and 25 cm forward, so nothing sits behind it when you stand at the right side (wall feed pole further back) *(changed)*. Padlock + tag appear on it when locked.
-- Hydraulic, 2,400 psi: ball valve at the back left, about 1.1 m high, and a bleed valve below it at about 0.8 m. Padlock appears on the ball valve when closed.
+- Hydraulic, 2,400 psi: ball valve at the back left, about 1.1 m high, and a bleed valve below it at about 0.8 m. Padlock appears on the ball valve when closed. The bleed knob has a pointer with a marker at one end and turns 90° when bled, so the turn is visible *(changed)*.
 - Gravity, 450 kg ram: on top of the machine, held about 40 cm above its rest position (default). The steel safety block (about 15 × 15 × 30 cm, default) sits on a bracket on the left side at about 1.0 m, 8 cm forward of the frame so it starts at the same distance from the start position as the slot and a mouse drag carries it straight in *(changed)*.
-- Labels: one small label per part, 5 words max, right next to the part, never in front of the face. Examples: "480 V live", "2400 psi trapped", "450 kg suspended".
+- Labels: one small label per part, 5 words max, right next to the part, never in front of the face. Examples: "480 V live", "2400 psi trapped", "450 kg suspended". "480 V live" sits beside the disconnect at about 1.3 m *(changed, was high in the corner)*; "450 kg suspended" sits next to the ram on the front-left, so it is seen from the safety block station and never over the disconnect *(changed)*. A label is hidden while a solid machine part is between the user and it, so far labels never show through the machine *(changed)*.
 
 ## Hands and input
 - STOP: pinch the big button on the control box.
 - Disconnect: pinch it; the lever moves to OFF (short animation), a clunk, the lock and tag appear.
 - Ball valve: pinch it; the lock appears, the line turns amber (pressure still trapped).
-- Bleed valve: pinch it; hiss, the pressure line turns grey.
-- Safety block: grab it, move it under the ram and release; it snaps into place if released within 10 cm of the slot, otherwise it stays where it was dropped.
+- Bleed valve: pinch it; hiss, the knob turns 90°, the pressure line turns grey. Pinched before the ball valve is closed, nothing changes but the pressure label reads "Close valve first" for 2 s, the pressure line flashes red for 2 s and a short buzz plays *(changed: wrong-order feedback)*.
+- Safety block: grab it, move it under the ram and release. While it is held, the slot outline glows brighter and thicker *(changed)*. It snaps into place if released within 15 cm of the slot horizontally (height may be off by up to 25 cm) *(changed, was 10 cm)*; released anywhere else, it slides back to its bracket in about 0.4 s, so it never floats or stays inside the ram *(changed, was: stays where dropped)*. On snap the ram lowers onto the block in about 0.4 s and rests on it, then the thud plays and the downward arrows hide *(changed: ram settles)*.
 - Try start: pinch the big button on the control box.
+- RESET: after "Zero energy verified" the top button reads RESET (light face, active). Pinching it restores the running press with its hum and every source live, so the user can train again *(changed)*.
 - Pinch only plus one grab. No custom gestures, no voice.
 - Targets are big and highlight when aimed at.
 - Voice (if any) and the button that does the same job: none.
 
 ## When things show
 - Machine at start: running, with motor hum. Only STOP is active.
-- Energy lines: red after STOP → amber for trapped pressure → grey when that source is safe → the whole machine turns green at the end.
-- Labels: appear only when I am near that part (within about 1.2 m, default) and disappear when that energy is at zero.
+- Energy lines: red after STOP → amber for trapped pressure → grey when that source is safe → the whole machine turns green at the end: every body part (frame, bed, crown, ram, cylinder, control box, disconnect, valves, hydraulic unit) and all lines, with the ram arrows hidden *(changed, was the bed only)*.
+- Labels: appear after STOP when I am within about 2.8 m of that part *(changed, was 1.2 m; 2.5 m was asked, but the pressure label sits 2.65 m from the start position, so 2.8 m)* and disappear when that energy is at zero. From the start position the gravity and pressure labels are in view; the power label is beside the disconnect, about 27° to the right, so it comes into view with a small head turn.
 - Lock and tag: hidden until that source is locked, then stay visible.
-- Final message: "Zero energy verified · Training simulation", light text on two lines, large enough to read from 2 m (still small next to the machine), just above and left of the control box, beside the cylinder, so it stays in view *(changed)*, only after a successful Try start.
-- Sounds: motor hum while running; silence plus a low pulse after STOP; clunk for the lock; hiss for the bleed; thud when the block snaps; alarm if Try start is pressed too early.
-- If something needs attention out of view: the low pulse after STOP, and on an early Try start the live line flashes red with the alarm. No arrows.
+- Final message: "Zero energy verified · Training simulation", light text on two lines, large enough to read from 2 m (still small next to the machine), above and left of the control box, in clear air above the crown beam, so the second line no longer crosses it *(changed, about 8 cm higher; 15 cm pushed the first line out of the start view)*, only after a successful Try start.
+- Sounds: motor hum while running; silence plus a low pulse after STOP; clunk for the lock; hiss for the bleed; thud when the block snaps; alarm if Try start is pressed too early; a short, quieter buzz for a wrong-order bleed *(changed)*.
+- If something needs attention out of view: the low pulse after STOP, and on an early Try start the live lines flash red for 5 s (or until the next successful action) with the alarm, and one short light line above the control box names them, e.g. "Still live: pressure, gravity" *(changed)*. No arrows.
 
 ## Done criteria
 Each one can be checked in Lens Studio's preview.
@@ -52,6 +53,7 @@ Each one can be checked in Lens Studio's preview.
 3. Closing the pressure valve turns its line amber; only the bleed valve turns it grey.
 4. Dropping the block under the ram turns the ram line grey.
 5. Try start with any line still live sets off the alarm and flashes that line; with all three safe, nothing moves and the machine turns green with "Zero energy verified".
+6. RESET after "Zero energy verified" brings back the running press with every source live and the block on its bracket *(changed)*.
 
 ## Out of scope
 - More than one machine, levels, scores, badges or a score screen.
