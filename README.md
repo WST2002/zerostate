@@ -6,7 +6,7 @@
 
 ## The problem
 
-A machine that has been switched off can still kill. Power can still be on at the disconnect, pressure can stay trapped in a hydraulic line, and a heavy ram can still be hanging in the air. In NIOSH Alert 99-110, 82% of 152 fatal lockout/tagout incidents involved a failure to fully de-energize, isolate, block or dissipate energy.
+A machine that has been switched off can still kill. Power can still be on at the disconnect, pressure can stay trapped in a hydraulic line, and a heavy ram can still be hanging in the air. NIOSH Alert 99-110 reviewed 152 workplace deaths from uncontrolled hazardous energy: 82% involved a failure to fully de-energize, isolate, block or dissipate the energy, and another 7% a failure to verify that it was off.
 
 New maintenance technicians and ITI students mostly practise on unplugged classroom machines. Nothing in that room is trapped or suspended, so they never see the danger they will meet on the job.
 
@@ -21,7 +21,7 @@ ZeroState puts a hydraulic press in front of you at real size and shows its hidd
    - **Gravity:** grab the steel safety block and place it under the ram. It snaps into place and the arrows go grey.
 3. **Try start to verify.** If any line is still live, the alarm sounds and that line flashes red. With all three safe, nothing moves and the whole machine turns green: *Zero energy verified · Training simulation.*
 
-Both hands stay free for the lock and the tools, and the danger is shown exactly where you will put your hands. That is why it is built for glasses and not for a phone.
+Your hands stay free to pinch and grab the parts themselves, and the danger is shown exactly where you will put your hands. That is why it is built for glasses and not for a phone.
 
 | Running | Disconnect locked | Pressure trapped | Zero energy verified |
 |---|---|---|---|
