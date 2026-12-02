@@ -32,15 +32,37 @@ export class ZeroStateLeafInteractor extends DefaultLeafInteractor {
 
   /**
    * Grab the safety block with a real LEAF drag (IK grab + release through InteractableManipulation),
-   * returning how far the drag moved it. LEAF's mocked ray cannot steer the block to an exact point,
-   * so the final placement uses ZeroStateMain.dropBlockAt, which runs the same release rule.
+   * returning how far the drag moved it. Released away from the slot the block slides back to its bracket,
+   * so the distance is measured at the release point. LEAF's mocked ray cannot steer the block to an exact
+   * point, so the final placement uses ZeroStateMain.dropBlockAt, which runs the same release rule.
    */
   async grabAndDragBlock(main: ZeroStateMain): Promise<number> {
     const block = findInteractableByName("SafetyBlock", undefined, true)
     if (!block) throw new Error('Interactable "SafetyBlock" not found or not enabled')
     const before = main.getBlockWorldPosition()
     await this.drag(block, new vec3(2, 0, 0), 300)
-    await sleep(250)
-    return main.getBlockWorldPosition().distance(before)
+    await sleep(100)
+    const released = main.getLastReleasePosition()
+    return released ? released.distance(before) : 0
+  }
+
+  /**
+   * Full correct procedure: STOP, disconnect, ball valve, bleed, block (real grab, then snap), Try start.
+   * Returns the block position just before Try start.
+   */
+  async completeFlow(main: ZeroStateMain): Promise<vec3> {
+    await this.resetAndStop(main)
+    await this.pinch("Disconnect")
+    await this.pinch("BallValve")
+    await this.pinch("BleedValve")
+    await this.grabAndDragBlock(main)
+    await sleep(500)
+    main.dropBlockAt(main.getSlotWorldPosition().add(new vec3(0, 2, 2)))
+    await sleep(600)
+    if (!main.isBlockSnapped()) throw new Error("Safety block did not snap")
+    const blockBefore = main.getBlockWorldPosition()
+    await this.pinch("TryStartButton")
+    await sleep(300)
+    return blockBefore
   }
 }

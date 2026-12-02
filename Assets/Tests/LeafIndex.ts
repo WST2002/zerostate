@@ -6,6 +6,7 @@ import {ZS3_PressureValveThenBleed} from "./ZS3_PressureValveThenBleed"
 import {ZS4_BlockUnderRam} from "./ZS4_BlockUnderRam"
 import {ZS5a_EarlyTryStartAlarms} from "./ZS5a_EarlyTryStartAlarms"
 import {ZS5b_ZeroEnergyVerified} from "./ZS5b_ZeroEnergyVerified"
+import {ZS6_ResetTrainsAgain} from "./ZS6_ResetTrainsAgain"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -17,5 +18,6 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "zs4-block-under-ram", typename: ZS4_BlockUnderRam.getTypeName()},
     {id: "zs5a-early-try-start-alarms", typename: ZS5a_EarlyTryStartAlarms.getTypeName()},
     {id: "zs5b-zero-energy-verified", typename: ZS5b_ZeroEnergyVerified.getTypeName()},
+    {id: "zs6-reset-trains-again", typename: ZS6_ResetTrainsAgain.getTypeName()},
   ]
 }
