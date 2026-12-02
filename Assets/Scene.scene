@@ -8,7 +8,8 @@
     - !<own> a5f5b867-cbe7-4239-9ad7-5c2800b6609f
     - !<own> b1fca929-5d6e-466c-8de1-b0a91f02d976
     - !<own> 6e447032-9ead-4670-a3a8-1004c0b336fd
-    - !<own> 52f533d1-da44-4911-ba3d-ab63dca6a964
+    - !<own> 6b096756-eb43-4e85-80a0-e90b538e0d20
+    - !<own> b0cc24bc-b5b6-4129-855d-9633a1511b4b
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -534,6 +535,7 @@
   Children:
     - !<own> 9afa170b-5098-452f-ac66-2f6083a4a853
     - !<own> 4c54500f-c427-48a1-852d-3ebd65a3a2b8
+    - !<own> 7e16c40e-62f7-4483-9e15-bb254bb9ea0c
   Components:
     []
 - !<SceneObject/10f60da2-2196-40ad-9e72-8a6bc7e86f35>
@@ -1011,6 +1013,22 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<ScriptComponent/2915a391-ddb4-4a2f-8df8-a2896907054a>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/2a071f78-ac49-4d79-ab82-debaaaba9266>
   PrefabRemaps:
     []
@@ -1121,12 +1139,15 @@
   ScriptInputsDefault:
     autoPlace: true
     eyeHeightCm: true
-    snapDistanceCm: true
-    flashSeconds: true
+    snapHeightToleranceCm: true
+    blockReturnSeconds: true
+    ramSettleSeconds: true
+    wrongOrderSeconds: true
     liveColor: true
     trappedColor: true
     safeColor: true
     verifiedColor: true
+    slotGlowColor: true
     debugColliders: true
   ScriptTypesDefault:
     {}
@@ -1139,12 +1160,17 @@
       autoPlace: true
       placeDistanceCm: !<float> 200.000000
       eyeHeightCm: !<float> 160.000000
-      snapDistanceCm: !<float> 10.000000
-      flashSeconds: !<float> 2.000000
+      snapDistanceCm: !<float> 15.000000
+      snapHeightToleranceCm: !<float> 25.000000
+      blockReturnSeconds: 0.400000
+      ramSettleSeconds: 0.400000
+      flashSeconds: !<float> 5.000000
+      wrongOrderSeconds: !<float> 2.000000
       liveColor: !<Vec4> {x: 1.000000, y: 0.120000, z: 0.080000, w: 1.000000}
       trappedColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.050000, w: 1.000000}
       safeColor: !<Vec4> {x: 0.550000, y: 0.570000, z: 0.600000, w: 1.000000}
       verifiedColor: !<Vec4> {x: 0.250000, y: 1.000000, z: 0.400000, w: 1.000000}
+      slotGlowColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 0.550000, w: 1.000000}
       debugColliders: false
   ScriptTypes:
     "":
@@ -1319,6 +1345,22 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<ScriptComponent/38186bfc-fc30-4de4-8dd2-b5da0a2c487d>
+  PrefabRemaps:
+    []
+  Name: AgentInteractScript
+  Enabled: true
+  ScriptAsset: !<reference> 29091811-e792-46be-bfa4-28ddec5f11be
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/38562bff-09c5-4232-bff1-7ea62a1e7ec5>
   PrefabRemaps:
     []
@@ -1806,9 +1848,9 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: -1.500000}
+    Position: {x: 1.600000, y: 0.000000, z: -1.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 7.000000, y: 1.200000, z: 1.000000}
+    Scale: {x: 3.600000, y: 1.200000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -1894,21 +1936,6 @@
     - !<own> 8363e9a6-cd83-4889-abd4-6521e394f244
   Components:
     []
-- !<SceneObject/52f533d1-da44-4911-ba3d-ab63dca6a964>
-  PrefabRemaps:
-    []
-  Name: AiPreviewAgent Handler
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 590cd23d-5789-4221-889f-8618f7c3d8b3
 - !<SceneObject/54130007-65c1-48d3-b9df-0866d8112e01>
   PrefabRemaps:
     []
@@ -1999,22 +2026,6 @@
     - !<own> bf2095b6-c6f8-48c8-b840-e0a6cec0dc99
   Components:
     []
-- !<ScriptComponent/590cd23d-5789-4221-889f-8618f7c3d8b3>
-  PrefabRemaps:
-    []
-  Name: AgentInspectScript
-  Enabled: true
-  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/5b1f0d4b-451d-491a-bc86-48d7d7727da0>
   PrefabRemaps:
     []
@@ -2314,6 +2325,22 @@
     - !<own> ca40734c-262f-48d3-affa-9f99cd2940f7
   Components:
     []
+- !<SceneObject/6b096756-eb43-4e85-80a0-e90b538e0d20>
+  PrefabRemaps:
+    []
+  Name: AiPreviewAgent Handler
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> e27276e2-1091-426f-9db3-a80fe4724fdb
+    - !<own> 38186bfc-fc30-4de4-8dd2-b5da0a2c487d
 - !<SceneObject/6b9a0525-20b2-4797-b9e7-e88d5fd425df>
   PrefabRemaps:
     []
@@ -2397,27 +2424,43 @@
   Enabled: true
   ScriptAsset: !<reference> edc21158-a0ec-437e-80ce-727602803993
   ScriptInputsDefault:
+    stopFace: true
+    tryStartFace: true
     buttonDiameterCm: true
     stackVertically: true
     captionSize: true
     stopLabel: true
+    resetLabel: true
     tryStartLabel: true
+    inactiveFaceDim: true
+    resetFaceColor: true
+    statusOffset: true
+    statusSize: true
+    statusColor: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
+      stopFace: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      tryStartFace: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       buttonDiameterCm: !<float> 8.000000
       buttonSpacingCm: !<float> 18.000000
       stackVertically: true
       captionSize: !<float> 90.000000
       stopLabel: STOP
+      resetLabel: RESET
       tryStartLabel: TRY START
+      inactiveFaceDim: 0.300000
+      resetFaceColor: !<Vec4> {x: 0.900000, y: 0.960000, z: 0.920000, w: 1.000000}
+      statusOffset: !<Vec3> {x: 0.000000, y: 27.000000, z: 0.000000}
+      statusSize: !<float> 80.000000
+      statusColor: !<Vec4> {x: 1.000000, y: 0.850000, z: 0.800000, w: 1.000000}
       finalMessage: |-
         Zero energy verified
         Training simulation
       finalMessageColor: !<Vec4> {x: 0.900000, y: 1.000000, z: 0.900000, w: 1.000000}
-      finalMessageOffset: !<Vec3> {x: -12.000000, y: 44.000000, z: 0.000000}
-      finalMessageSize: !<float> 140.000000
+      finalMessageOffset: !<Vec3> {x: -12.000000, y: 52.000000, z: 0.000000}
+      finalMessageSize: !<float> 120.000000
   ScriptTypes:
     "":
       {}
@@ -2473,7 +2516,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -90.000000, y: 124.000000, z: -62.000000}
+    Position: {x: -60.000000, y: 97.000000, z: -58.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2680,6 +2723,21 @@
     []
   Components:
     - !<own> fef3981f-41e4-431a-8904-139b1ffea2e0
+- !<SceneObject/7e16c40e-62f7-4483-9e15-bb254bb9ea0c>
+  PrefabRemaps:
+    []
+  Name: BleedKnobTip
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 3.000000, y: 0.000000, z: -1.900000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 2.000000, y: 2.000000, z: 1.200000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> b5521225-22db-46cf-98aa-a47998a0c80b
 - !<SceneObject/7e2075c6-0882-4275-8365-16a03da73298>
   PrefabRemaps:
     []
@@ -2877,7 +2935,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 46.000000, y: 108.000000, z: 30.000000}
+    Position: {x: -28.000000, y: 135.000000, z: 18.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -3661,6 +3719,21 @@
     []
   Components:
     - !<own> b5b36bed-84de-4ba7-b591-8826dc4bfd86
+- !<SceneObject/b0cc24bc-b5b6-4129-855d-9633a1511b4b>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 2915a391-ddb4-4a2f-8df8-a2896907054a
 - !<SceneObject/b1fca929-5d6e-466c-8de1-b0a91f02d976>
   PrefabRemaps:
     []
@@ -3737,6 +3810,26 @@
     - !<own> fcc185fc-4e88-4e9e-9c71-40bd83b1b0ed
   Components:
     []
+- !<RenderMeshVisual/b5521225-22db-46cf-98aa-a47998a0c80b>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 629afe17-a296-40ad-bb54-7dbcdd413229
+  Mesh: !<reference> d5ffe22d-4e39-4b1b-806f-0652f3379362
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/b5b36bed-84de-4ba7-b591-8826dc4bfd86>
   PrefabRemaps:
     []
@@ -4244,14 +4337,17 @@
   Enabled: true
   ScriptAsset: !<reference> d7bcbc50-fb42-44bc-897b-af6887227210
   ScriptInputsDefault:
-    showDistanceCm: true
+    hideWhenBlocked: true
+    blockCheckSeconds: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      showDistanceCm: !<float> 120.000000
+      showDistanceCm: !<float> 280.000000
       labelTextSize: !<float> 110.000000
       labelColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.720000, w: 1.000000}
+      hideWhenBlocked: true
+      blockCheckSeconds: 0.150000
   ScriptTypes:
     "":
       {}
@@ -4292,7 +4388,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 98.000000, y: 150.000000, z: 34.000000}
+    Position: {x: 100.000000, y: 128.000000, z: 30.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -4626,6 +4722,22 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<ScriptComponent/e27276e2-1091-426f-9db3-a80fe4724fdb>
+  PrefabRemaps:
+    []
+  Name: AgentInspectScript
+  Enabled: true
+  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/e2ba526d-75d1-466b-86a5-9cd7c42dca84>
   PrefabRemaps:
     []
@@ -5046,6 +5158,8 @@
     humVolume: true
     pulseVolume: true
     effectsVolume: true
+    buzzVolume: true
+    buzzSeconds: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -5059,6 +5173,8 @@
       humVolume: 0.600000
       pulseVolume: 0.500000
       effectsVolume: 0.900000
+      buzzVolume: 0.400000
+      buzzSeconds: 0.700000
   ScriptTypes:
     "":
       {}
