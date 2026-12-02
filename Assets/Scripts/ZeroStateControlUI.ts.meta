@@ -36,8 +36,16 @@
     finalMessageColor: false
     finalMessageOffset: false
     finalMessageSize: false
+    inactiveFaceDim: false
+    resetFaceColor: false
+    resetLabel: false
     stackVertically: false
+    statusColor: false
+    statusOffset: false
+    statusSize: false
+    stopFace: false
     stopLabel: false
+    tryStartFace: false
     tryStartLabel: false
   ScriptTypesHidden:
     {}
@@ -48,12 +56,20 @@
   Attachments:
     []
   DefaultScriptInputs:
-    - buttonDiameterCm: !<float> 8.000000
+    - stopFace: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      tryStartFace: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      buttonDiameterCm: !<float> 8.000000
       buttonSpacingCm: !<float> 16.000000
       stackVertically: true
       captionSize: !<float> 90.000000
       stopLabel: STOP
+      resetLabel: RESET
       tryStartLabel: TRY START
+      inactiveFaceDim: 0.300000
+      resetFaceColor: !<Vec4> {x: 0.900000, y: 0.960000, z: 0.920000, w: 1.000000}
+      statusOffset: !<Vec3> {x: 0.000000, y: 27.000000, z: 0.000000}
+      statusSize: !<float> 80.000000
+      statusColor: !<Vec4> {x: 1.000000, y: 0.850000, z: 0.800000, w: 1.000000}
       finalMessage: Zero energy verified · Training simulation
       finalMessageColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.550000, w: 1.000000}
       finalMessageOffset: !<Vec3> {x: -38.000000, y: 8.000000, z: 0.000000}
@@ -64,15 +80,26 @@
   InputLines:
     - '// @ui {"widget":"label", "label":"<span style=\"color: #60A5FA;\">ZeroStateControlUI – control box buttons</span>"}'
     - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"group_start", "label":"References"}'
+    - '// @input SceneObject stopFace {"hint":"Disc behind the STOP button (its colour is the button face). Found as StopRing next to this object when empty"}'
+    - '// @input SceneObject tryStartFace {"hint":"Disc behind the Try start button. Found as TryStartRing next to this object when empty"}'
+    - '// @ui {"widget":"group_end"}'
+    - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"group_start", "label":"Settings"}'
     - '// @input float buttonDiameterCm = 8 {"hint":"Diameter of the STOP and Try start buttons, in cm", "widget":"slider", "min":4, "max":14, "step":0.5}'
-    - '// @input float buttonSpacingCm = 18 {"hint":"Distance between the two button centres, in cm", "widget":"slider", "min":8, "max":30, "step":0.5}'
+    - '// @input float buttonSpacingCm = 18 {"hint":"Distance between the two button centres, in cm (used only when the face discs are missing)", "widget":"slider", "min":8, "max":30, "step":0.5}'
     - '// @input bool stackVertically = true {"hint":"Stack STOP above Try start (narrow control box) instead of side by side"}'
     - '// @input float captionSize = 90 {"hint":"Text size of the button captions (font size)", "widget":"slider", "min":40, "max":160, "step":2}'
     - '// @input string stopLabel = "STOP" {"hint":"Caption above the STOP button"}'
+    - '// @input string resetLabel = "RESET" {"hint":"Caption of the top button after zero energy is verified"}'
     - '// @input string tryStartLabel = "TRY START" {"hint":"Caption above the Try start button"}'
+    - '// @input float inactiveFaceDim = 0.5 {"hint":"Brightness of an inactive button face (0-1 of its normal colour)", "widget":"slider", "min":0.05, "max":1, "step":0.05}'
+    - '// @input vec4 resetFaceColor = "{0.9, 0.96, 0.92, 1.0}" {"hint":"Face colour of the RESET button (light: the display is additive)", "widget":"color"}'
+    - '// @input vec3 statusOffset = {0,27,0} {"hint":"Status line position relative to this object, in cm (just above the control box)"}'
+    - '// @input float statusSize = 80 {"hint":"Text size of the status line (font size)", "widget":"slider", "min":30, "max":160, "step":2}'
+    - '// @input vec4 statusColor = "{1.0, 0.85, 0.8, 1.0}" {"hint":"Colour of the status line (keep it light)", "widget":"color"}'
     - '// @input string finalMessage = "Zero energy verified\nTraining simulation" {"hint":"Final message shown after a successful Try start (a line break starts a new line)"}'
     - '// @input vec4 finalMessageColor = "{0.9, 1.0, 0.9, 1.0}" {"hint":"Colour of the final message (keep it light: the display is additive)", "widget":"color"}'
-    - '// @input vec3 finalMessageOffset = {-12,44,0} {"hint":"Final message position relative to this object, in cm (above and left of the control box by default, so it stays in view)"}'
-    - '// @input float finalMessageSize = 140 {"hint":"Text size of the final message (font size)", "widget":"slider", "min":30, "max":240, "step":2}'
+    - '// @input vec3 finalMessageOffset = {-12,52,0} {"hint":"Final message position relative to this object, in cm (above and left of the control box, in clear air above the crown)"}'
+    - '// @input float finalMessageSize = 120 {"hint":"Text size of the final message (font size)", "widget":"slider", "min":30, "max":240, "step":2}'
     - '// @ui {"widget":"group_end"}'

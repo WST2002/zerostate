@@ -4,7 +4,7 @@
  * Must not: decide when a cue plays; ZeroStateMain calls the play/stop methods.
  */
 
-type Cue = "hum" | "pulse" | "clunk" | "hiss" | "thud" | "alarm"
+type Cue = "hum" | "pulse" | "clunk" | "hiss" | "thud" | "alarm" | "buzz"
 
 @component
 export class ZeroStateAudioController extends BaseScriptComponent {
@@ -58,9 +58,21 @@ export class ZeroStateAudioController extends BaseScriptComponent {
   @hint("Volume of one-shot cues: clunk, hiss, thud, alarm (0-1)")
   @widget(new SliderWidget(0, 1, 0.05))
   effectsVolume: number = 0.9
+
+  @input
+  @hint("Volume of the short wrong-order buzz (a cut of the alarm track, 0-1)")
+  @widget(new SliderWidget(0, 1, 0.05))
+  buzzVolume: number = 0.4
+
+  @input
+  @hint("Length of the wrong-order buzz, in seconds")
+  @widget(new SliderWidget(0.1, 1.5, 0.05))
+  buzzSeconds: number = 0.7
   @ui.group_end
 
   private players: Partial<Record<Cue, AudioComponent>> = {}
+  private buzzStop: DelayedCallbackEvent
+  private startCounts: Partial<Record<Cue, number>> = {}
 
   onAwake(): void {
     this.players.hum = this.makePlayer("MotorHum", this.motorHum, this.humVolume, Audio.PlaybackMode.LowPower)
@@ -69,6 +81,9 @@ export class ZeroStateAudioController extends BaseScriptComponent {
     this.players.hiss = this.makePlayer("Hiss", this.hiss, this.effectsVolume, Audio.PlaybackMode.LowLatency)
     this.players.thud = this.makePlayer("Thud", this.thud, this.effectsVolume, Audio.PlaybackMode.LowLatency)
     this.players.alarm = this.makePlayer("Alarm", this.alarm, this.effectsVolume, Audio.PlaybackMode.LowLatency)
+    this.players.buzz = this.makePlayer("Buzz", this.alarm, this.buzzVolume, Audio.PlaybackMode.LowLatency)
+    this.buzzStop = this.createEvent("DelayedCallbackEvent")
+    this.buzzStop.bind(() => this.stop("buzz"))
   }
 
   private makePlayer(
@@ -95,11 +110,17 @@ export class ZeroStateAudioController extends BaseScriptComponent {
     if (!p) return
     if (p.isPlaying()) p.stop(false)
     p.play(loops)
+    this.startCounts[cue] = (this.startCounts[cue] ?? 0) + 1
   }
 
   private stop(cue: Cue): void {
     const p = this.players[cue]
     if (p && p.isPlaying()) p.stop(false)
+  }
+
+  /** How many times this cue has started playing (a wired track only). */
+  getStartCount(cue: Cue): number {
+    return this.startCounts[cue] ?? 0
   }
 
   isPlaying(cue: Cue): boolean {
@@ -131,7 +152,12 @@ export class ZeroStateAudioController extends BaseScriptComponent {
   playAlarm(): void {
     this.play("alarm", 1)
   }
+  /** Short, quieter cut of the alarm: "not yet" feedback for a wrong-order action. */
+  playBuzz(): void {
+    this.play("buzz", 1)
+    this.buzzStop.reset(this.buzzSeconds)
+  }
   stopAll(): void {
-    ;(["hum", "pulse", "clunk", "hiss", "thud", "alarm"] as Cue[]).forEach((c) => this.stop(c))
+    ;(["hum", "pulse", "clunk", "hiss", "thud", "alarm", "buzz"] as Cue[]).forEach((c) => this.stop(c))
   }
 }

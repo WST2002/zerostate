@@ -1,20 +1,37 @@
 /**
- * ZeroStateControlUI — the press control box face: big STOP and Try start buttons (UIKit Button)
- * plus the final "Zero energy verified" message. Passive view.
- * Emits: onStop, onTryStart. Exposes: setStopActive, setTryStartActive, showFinalMessage, hideFinalMessage.
+ * ZeroStateControlUI — the press control box face: big STOP (later RESET) and Try start buttons (UIKit Button),
+ * a short status line above the box and the final "Zero energy verified" message. Passive view.
+ * Emits: onStop (also fired by the RESET face), onTryStart.
+ * Exposes: setStopActive, setTryStartActive, setResetMode, showStatus/hideStatus, showFinalMessage/hideFinalMessage.
  * Must not: hold training state or decide outcomes; ZeroStateMain owns that.
  * Attach to an authored SceneObject on the control box front face (local +Z points at the user).
  * Buttons use the Ghost style (no dark fill): the bright face colour comes from the authored discs
  * behind them (StopRing red, TryStartRing light), because dark fills vanish on the additive display.
+ * Each button is centred on its disc; an inactive button gets a dim disc face.
  */
 import Event from "InteractionKit.lspkg/Utils/Event"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
-import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
+import {findChild} from "./ZeroStateSceneContracts"
+
+type Face = {material: Material | null; base: vec4}
 
 @component
 export class ZeroStateControlUI extends BaseScriptComponent {
   @ui.label('<span style="color: #60A5FA;">ZeroStateControlUI – control box buttons</span>')
+  @ui.separator
+  @ui.group_start("References")
+  @input
+  @hint("Disc behind the STOP button (its colour is the button face). Found as StopRing next to this object when empty")
+  @allowUndefined
+  stopFace: SceneObject
+
+  @input
+  @hint("Disc behind the Try start button. Found as TryStartRing next to this object when empty")
+  @allowUndefined
+  tryStartFace: SceneObject
+  @ui.group_end
+
   @ui.separator
   @ui.group_start("Settings")
   @input
@@ -23,7 +40,7 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   buttonDiameterCm: number = 8
 
   @input
-  @hint("Distance between the two button centres, in cm")
+  @hint("Distance between the two button centres, in cm (used only when the face discs are missing)")
   @widget(new SliderWidget(8, 30, 0.5))
   buttonSpacingCm: number = 18
 
@@ -41,8 +58,36 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   stopLabel: string = "STOP"
 
   @input
+  @hint("Caption of the top button after zero energy is verified")
+  resetLabel: string = "RESET"
+
+  @input
   @hint("Caption above the Try start button")
   tryStartLabel: string = "TRY START"
+
+  @input
+  @hint("Brightness of an inactive button face (0-1 of its normal colour)")
+  @widget(new SliderWidget(0.05, 1, 0.05))
+  inactiveFaceDim: number = 0.5
+
+  @input("vec4", "{0.9, 0.96, 0.92, 1.0}")
+  @hint("Face colour of the RESET button (light: the display is additive)")
+  @widget(new ColorWidget())
+  resetFaceColor: vec4 = new vec4(0.9, 0.96, 0.92, 1.0)
+
+  @input
+  @hint("Status line position relative to this object, in cm (just above the control box)")
+  statusOffset: vec3 = new vec3(0, 27, 0)
+
+  @input
+  @hint("Text size of the status line (font size)")
+  @widget(new SliderWidget(30, 160, 2))
+  statusSize: number = 80
+
+  @input("vec4", "{1.0, 0.85, 0.8, 1.0}")
+  @hint("Colour of the status line (keep it light)")
+  @widget(new ColorWidget())
+  statusColor: vec4 = new vec4(1.0, 0.85, 0.8, 1.0)
 
   @input
   @hint("Final message shown after a successful Try start (a line break starts a new line)")
@@ -54,13 +99,13 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   finalMessageColor: vec4 = new vec4(0.9, 1.0, 0.9, 1.0)
 
   @input
-  @hint("Final message position relative to this object, in cm (above and left of the control box by default, so it stays in view)")
-  finalMessageOffset: vec3 = new vec3(-12, 44, 0)
+  @hint("Final message position relative to this object, in cm (above and left of the control box, in clear air above the crown)")
+  finalMessageOffset: vec3 = new vec3(-12, 52, 0)
 
   @input
   @hint("Text size of the final message (font size)")
   @widget(new SliderWidget(30, 240, 2))
-  finalMessageSize: number = 140
+  finalMessageSize: number = 120
   @ui.group_end
 
   readonly onStop = new Event<void>()
@@ -68,7 +113,15 @@ export class ZeroStateControlUI extends BaseScriptComponent {
 
   private stopButton: Button
   private tryStartButton: Button
+  private stopCaption: Text
+  private stopFaceLook: Face
+  private tryFaceLook: Face
+  private statusObject: SceneObject
+  private statusText: Text
   private finalMessageObject: SceneObject
+  private stopActive = true
+  private tryActive = false
+  private resetMode = false
   private built = false
 
   onAwake(): void {
@@ -79,15 +132,25 @@ export class ZeroStateControlUI extends BaseScriptComponent {
     if (this.built) return
     this.built = true
     const root = this.getSceneObject()
+    const parent = root.getParent()
+    this.stopFace = this.stopFace ?? (parent ? findChild(parent, "StopRing") : null)
+    this.tryStartFace = this.tryStartFace ?? (parent ? findChild(parent, "TryStartRing") : null)
+    this.stopFaceLook = this.ownFace(this.stopFace)
+    this.tryFaceLook = this.ownFace(this.tryStartFace)
+
     const half = this.buttonSpacingCm / 2
-    const stopPos = this.stackVertically ? new vec3(0, half, 0) : new vec3(-half, 0, 0)
-    const tryPos = this.stackVertically ? new vec3(0, -half, 0) : new vec3(half, 0, 0)
-    this.stopButton = this.makeButton(root, "StopButton", stopPos, "Ghost", () => this.onStop.invoke())
-    this.tryStartButton = this.makeButton(root, "TryStartButton", tryPos, "Ghost", () => this.onTryStart.invoke())
+    const stopPos = this.facePosition(this.stopFace, this.stackVertically ? new vec3(0, half, 0) : new vec3(-half, 0, 0))
+    const tryPos = this.facePosition(this.tryStartFace, this.stackVertically ? new vec3(0, -half, 0) : new vec3(half, 0, 0))
+    this.stopButton = this.makeButton(root, "StopButton", stopPos, () => this.onStop.invoke())
+    this.tryStartButton = this.makeButton(root, "TryStartButton", tryPos, () => this.onTryStart.invoke())
     const caption = new vec3(0, this.buttonDiameterCm / 2 + 2.6, 0.2)
     const captionColor = new vec4(1, 0.95, 0.92, 1)
-    this.makeText(root, "StopCaption", this.stopLabel, stopPos.add(caption), this.captionSize, captionColor)
+    this.stopCaption = this.makeText(root, "StopCaption", this.stopLabel, stopPos.add(caption), this.captionSize, captionColor)
+      .getComponent("Component.Text") as Text
     this.makeText(root, "TryStartCaption", this.tryStartLabel, tryPos.add(caption), this.captionSize, captionColor)
+    this.statusObject = this.makeText(root, "StatusLine", "", this.statusOffset, this.statusSize, this.statusColor)
+    this.statusText = this.statusObject.getComponent("Component.Text") as Text
+    this.statusObject.enabled = false
     this.finalMessageObject = this.makeText(
       root,
       "FinalMessage",
@@ -97,13 +160,31 @@ export class ZeroStateControlUI extends BaseScriptComponent {
       this.finalMessageColor
     )
     this.finalMessageObject.enabled = false
+    this.applyFaces()
   }
 
-  private makeButton(parent: SceneObject, name: string, pos: vec3, style: string, onUp: () => void): Button {
+  /** Give the disc its own material copy so dimming it does not tint other parts sharing the material. */
+  private ownFace(face: SceneObject | null): Face {
+    const rmv = face ? (face.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+    if (!rmv || !rmv.mainMaterial) return {material: null, base: new vec4(1, 1, 1, 1)}
+    const material = rmv.mainMaterial.clone()
+    rmv.mainMaterial = material
+    return {material, base: material.mainPass.baseColor}
+  }
+
+  /** Button centre in this object's local space: the disc centre, just in front of the disc face. */
+  private facePosition(face: SceneObject | null, fallback: vec3): vec3 {
+    if (!face) return fallback
+    const inv = this.getSceneObject().getTransform().getInvertedWorldTransform()
+    const p = inv.multiplyPoint(face.getTransform().getWorldPosition())
+    return new vec3(p.x, p.y, 0)
+  }
+
+  private makeButton(parent: SceneObject, name: string, pos: vec3, onUp: () => void): Button {
     const obj = createChildSceneObjectWithParentLayer(name, parent)
     obj.getTransform().setLocalPosition(pos)
     const button = obj.createComponent(Button.getTypeName()) as Button
-    button.setVariant({theme: "System3", shape: "Round", style})
+    button.setVariant({theme: "System3", shape: "Round", style: "Ghost"})
     button.size = new vec3(this.buttonDiameterCm, this.buttonDiameterCm, 1)
     button.initialize()
     button.onTriggerUp.add(onUp)
@@ -123,14 +204,72 @@ export class ZeroStateControlUI extends BaseScriptComponent {
     return obj
   }
 
+  private tint(face: Face, color: vec4): void {
+    if (face.material) face.material.mainPass.baseColor = color
+  }
+
+  private dim(c: vec4): vec4 {
+    const k = this.inactiveFaceDim
+    return new vec4(c.x * k, c.y * k, c.z * k, c.w)
+  }
+
+  private applyFaces(): void {
+    const stopColor = this.resetMode ? this.resetFaceColor : this.stopFaceLook.base
+    this.tint(this.stopFaceLook, this.stopActive ? stopColor : this.dim(stopColor))
+    this.tint(this.tryFaceLook, this.tryActive ? this.tryFaceLook.base : this.dim(this.tryFaceLook.base))
+    this.stopCaption.text = this.resetMode ? this.resetLabel : this.stopLabel
+  }
+
   setStopActive(active: boolean): void {
     this.build()
+    this.stopActive = active
     this.stopButton.inactive = !active
+    this.applyFaces()
   }
 
   setTryStartActive(active: boolean): void {
     this.build()
+    this.tryActive = active
     this.tryStartButton.inactive = !active
+    this.applyFaces()
+  }
+
+  /** Top button shows RESET (light face) instead of STOP. It still fires onStop. */
+  setResetMode(reset: boolean): void {
+    this.build()
+    this.resetMode = reset
+    this.applyFaces()
+  }
+
+  isResetMode(): boolean {
+    return this.resetMode
+  }
+
+  getTopCaption(): string {
+    return this.built ? this.stopCaption.text : ""
+  }
+
+  isTopButtonActive(): boolean {
+    return this.built && !this.stopButton.inactive
+  }
+
+  isTryStartActive(): boolean {
+    return this.built && !this.tryStartButton.inactive
+  }
+
+  showStatus(value: string): void {
+    this.build()
+    this.statusText.text = value
+    this.statusObject.enabled = true
+  }
+
+  hideStatus(): void {
+    this.build()
+    this.statusObject.enabled = false
+  }
+
+  getStatus(): string {
+    return this.built && this.statusObject.enabled ? this.statusText.text : ""
   }
 
   showFinalMessage(): void {

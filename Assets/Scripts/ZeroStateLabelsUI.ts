@@ -1,13 +1,15 @@
 /**
  * ZeroStateLabelsUI — one short world-space label per energy part ("480 V live" ...).
- * A label is shown only while its energy is present AND the user is within showDistanceCm of it.
+ * A label is shown only while its energy is present AND the user is within showDistanceCm of it AND no solid
+ * part (registered occluder box: disconnect, control box, valve body, block ...) blocks the straight line from the
+ * user to it, so a far label never shows through a nearer part. The open frame is not an occluder.
  * Labels turn (yaw only) to face the user so they stay readable while walking around the press.
- * Exposes: registerLabel, setLabelText, setEnergyPresent. Passive view; holds no training state.
+ * Exposes: registerLabel, addOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
  * Attach to an authored SceneObject; label anchors are authored empties next to each part.
  */
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
 
-type LabelEntry = {root: SceneObject; text: Text; anchor: SceneObject; energyPresent: boolean}
+type LabelEntry = {root: SceneObject; text: Text; anchor: SceneObject; energyPresent: boolean; blocked: boolean}
 
 @component
 export class ZeroStateLabelsUI extends BaseScriptComponent {
@@ -16,8 +18,8 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   @ui.group_start("Settings")
   @input
   @hint("Labels appear when the user is within this horizontal distance of the part, in cm")
-  @widget(new SliderWidget(50, 300, 5))
-  showDistanceCm: number = 120
+  @widget(new SliderWidget(50, 400, 5))
+  showDistanceCm: number = 280
 
   @input
   @hint("Text size of each label (font size)")
@@ -28,10 +30,21 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   @hint("Label colour (keep it light: black renders transparent on Specs)")
   @widget(new ColorWidget())
   labelColor: vec4 = new vec4(1.0, 0.8, 0.72, 1.0)
+
+  @input
+  @hint("Hide a label while a registered solid part is between the user and the label")
+  hideWhenBlocked: boolean = true
+
+  @input
+  @hint("Seconds between line-of-sight checks")
+  @widget(new SliderWidget(0.05, 1, 0.05))
+  blockCheckSeconds: number = 0.15
   @ui.group_end
 
   private labels: Record<string, LabelEntry> = {}
   private cameraTransform: Transform | null = null
+  private occluders: Transform[] = []
+  private sinceCheck = 0
 
   onAwake(): void {
     this.createEvent("UpdateEvent").bind(() => this.onUpdate())
@@ -51,7 +64,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     text.verticalAlignment = VerticalAlignment.Center
     text.textFill.color = this.labelColor
     root.enabled = false
-    this.labels[key] = {root, text, anchor, energyPresent: true}
+    this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false}
   }
 
   setLabelText(key: string, value: string): void {
@@ -74,16 +87,51 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     return l ? l.text.text : ""
   }
 
+  /** A solid part whose mesh is a unit primitive scaled to size (box, or a cylinder treated as its box). */
+  addOccluder(mesh: SceneObject): void {
+    this.occluders.push(mesh.getTransform())
+  }
+
+  /** True when the segment from the user to the label passes through an occluder, away from both ends. */
+  private isBlocked(cam: vec3, target: vec3): boolean {
+    const length = cam.distance(target)
+    if (length < 1) return false
+    for (const t of this.occluders) {
+      const inv = t.getInvertedWorldTransform()
+      const a = inv.multiplyPoint(cam)
+      const b = inv.multiplyPoint(target)
+      const enter = segmentEntersUnitBox(a, b)
+      if (enter < 0) continue
+      const d = enter * length
+      if (d > 25 && length - d > 20) return true
+    }
+    return false
+  }
+
+  private checkLineOfSight(cam: vec3): void {
+    for (const key in this.labels) {
+      const l = this.labels[key]
+      l.blocked = this.isBlocked(cam, l.anchor.getTransform().getWorldPosition())
+    }
+  }
+
   private onUpdate(): void {
     if (!this.cameraTransform) return
     const cam = this.cameraTransform.getWorldPosition()
+    if (this.hideWhenBlocked) {
+      this.sinceCheck += getDeltaTime()
+      if (this.sinceCheck >= this.blockCheckSeconds) {
+        this.sinceCheck = 0
+        this.checkLineOfSight(cam)
+      }
+    }
     for (const key in this.labels) {
       const l = this.labels[key]
       const p = l.anchor.getTransform().getWorldPosition()
       const dx = cam.x - p.x
       const dz = cam.z - p.z
       const near = Math.sqrt(dx * dx + dz * dz) <= this.showDistanceCm
-      const show = near && l.energyPresent
+      const show = near && l.energyPresent && !(this.hideWhenBlocked && l.blocked)
       if (l.root.enabled !== show) l.root.enabled = show
       if (show) {
         // Yaw-only billboard: text front (+Z) faces the user.
@@ -91,4 +139,30 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       }
     }
   }
+}
+
+/** Segment a->b (local space) against the unit box [-0.5, 0.5]^3: entry interpolant in [0, 1], or -1 when it misses. */
+function segmentEntersUnitBox(a: vec3, b: vec3): number {
+  let tMin = 0
+  let tMax = 1
+  const from = [a.x, a.y, a.z]
+  const to = [b.x, b.y, b.z]
+  for (let i = 0; i < 3; i++) {
+    const d = to[i] - from[i]
+    if (Math.abs(d) < 1e-6) {
+      if (from[i] < -0.5 || from[i] > 0.5) return -1
+      continue
+    }
+    let t1 = (-0.5 - from[i]) / d
+    let t2 = (0.5 - from[i]) / d
+    if (t1 > t2) {
+      const tmp = t1
+      t1 = t2
+      t2 = tmp
+    }
+    tMin = Math.max(tMin, t1)
+    tMax = Math.min(tMax, t2)
+    if (tMin > tMax) return -1
+  }
+  return tMin
 }

@@ -7,6 +7,7 @@ import {Interactable} from "InteractionKit.lspkg/Components/Interaction/Interact
 
 export const PART = {
   ram: "Ram",
+  ramMesh: "RamMesh",
   disconnect: "Disconnect",
   disconnectLever: "DisconnectLever",
   disconnectLock: "DisconnectLock",
@@ -16,11 +17,11 @@ export const PART = {
   bleedValve: "BleedValve",
   bleedKnob: "BleedKnob",
   safetyBlock: "SafetyBlock",
+  blockMesh: "BlockMesh",
   blockSlot: "BlockSlot",
   powerLine: "PowerLine",
   pressureLine: "PressureLine",
   gravityLine: "GravityLine",
-  bodyMaterialSource: "Bed",
   labelPower: "LabelAnchor_Power",
   labelPressure: "LabelAnchor_Pressure",
   labelGravity: "LabelAnchor_Gravity",

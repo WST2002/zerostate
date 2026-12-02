@@ -31,6 +31,7 @@
   ScriptInputsHidden:
     audio: false
     autoPlace: false
+    blockReturnSeconds: false
     controlUI: false
     debugColliders: false
     eyeHeightCm: false
@@ -39,10 +40,14 @@
     liveColor: false
     machineRoot: false
     placeDistanceCm: false
+    ramSettleSeconds: false
     safeColor: false
+    slotGlowColor: false
     snapDistanceCm: false
+    snapHeightToleranceCm: false
     trappedColor: false
     verifiedColor: false
+    wrongOrderSeconds: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -60,11 +65,16 @@
       placeDistanceCm: !<float> 150.000000
       eyeHeightCm: !<float> 160.000000
       snapDistanceCm: !<float> 10.000000
+      snapHeightToleranceCm: !<float> 25.000000
+      blockReturnSeconds: 0.400000
+      ramSettleSeconds: 0.400000
       flashSeconds: !<float> 2.000000
+      wrongOrderSeconds: !<float> 2.000000
       liveColor: !<Vec4> {x: 1.000000, y: 0.120000, z: 0.080000, w: 1.000000}
       trappedColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.050000, w: 1.000000}
       safeColor: !<Vec4> {x: 0.550000, y: 0.570000, z: 0.600000, w: 1.000000}
       verifiedColor: !<Vec4> {x: 0.250000, y: 1.000000, z: 0.400000, w: 1.000000}
+      slotGlowColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 0.550000, w: 1.000000}
       debugColliders: false
   ScriptTypes:
     -
@@ -86,12 +96,17 @@
     - '// @ui {"widget":"group_end"}'
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"group_start", "label":"Settings"}'
-    - '// @input float snapDistanceCm = 10 {"hint":"Safety block snaps into the slot when released within this distance, in cm", "widget":"slider", "min":2, "max":30, "step":1}'
-    - '// @input float flashSeconds = 2 {"hint":"Seconds the live lines flash after an early Try start", "widget":"slider", "min":0.5, "max":5, "step":0.1}'
+    - '// @input float snapDistanceCm = 15 {"hint":"Safety block snaps into the slot when released within this HORIZONTAL distance of it, in cm", "widget":"slider", "min":2, "max":30, "step":1}'
+    - '// @input float snapHeightToleranceCm = 25 {"hint":"Safety block still snaps when released this far above or below the slot, in cm", "widget":"slider", "min":2, "max":50, "step":1}'
+    - '// @input float blockReturnSeconds = 0.4 {"hint":"Seconds the block takes to slide back to its bracket when released away from the slot", "widget":"slider", "min":0.1, "max":2, "step":0.05}'
+    - '// @input float ramSettleSeconds = 0.4 {"hint":"Seconds the ram takes to settle onto the snapped block", "widget":"slider", "min":0.1, "max":2, "step":0.05}'
+    - '// @input float flashSeconds = 5 {"hint":"Seconds the live lines flash after an early Try start (a successful action ends it sooner)", "widget":"slider", "min":0.5, "max":10, "step":0.1}'
+    - '// @input float wrongOrderSeconds = 2 {"hint":"Seconds of wrong-order feedback (bleed before the ball valve)", "widget":"slider", "min":0.5, "max":5, "step":0.1}'
     - '// @input vec4 liveColor = "{1.0, 0.12, 0.08, 1.0}" {"hint":"Line colour: energy live", "widget":"color"}'
     - '// @input vec4 trappedColor = "{1.0, 0.62, 0.05, 1.0}" {"hint":"Line colour: pressure isolated but still trapped", "widget":"color"}'
     - '// @input vec4 safeColor = "{0.55, 0.57, 0.6, 1.0}" {"hint":"Line colour: source at zero energy", "widget":"color"}'
     - '// @input vec4 verifiedColor = "{0.25, 1.0, 0.4, 1.0}" {"hint":"Machine colour after zero energy is verified", "widget":"color"}'
+    - '// @input vec4 slotGlowColor = "{1.0, 1.0, 0.55, 1.0}" {"hint":"Slot outline colour while the safety block is held", "widget":"color"}'
     - '// @ui {"widget":"group_end"}'
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"group_start", "label":"Debug"}'
