@@ -1,0 +1,14 @@
+ZeroState LEAF results — 2026-12-02 17:41 IST
+Lens Studio 5.25.1, Specs preview (Headless Preview), all scenarios (ZS1..ZS6), Auto Run.
+
+ZS_LEAF PASS zs1-stop-keeps-lines-red
+ZS_LEAF PASS zs2-disconnect-locks-power
+ZS_LEAF PASS zs3-pressure-valve-then-bleed
+ZS_LEAF PASS zs4-block-under-ram
+ZS_LEAF PASS zs5a-early-try-start-alarms
+ZS_LEAF PASS zs5b-zero-energy-verified
+ZS_LEAF PASS zs6-reset-trains-again
+ZS_LEAF_SUMMARY passed=7 failed=0
+
+Same run in the visible Preview 1: passed=7 failed=0.
+Logger errors during the run: 0.
