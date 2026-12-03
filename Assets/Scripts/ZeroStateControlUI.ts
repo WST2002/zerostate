@@ -108,8 +108,8 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   finalMessageColor: vec4 = new vec4(0.9, 1.0, 0.9, 1.0)
 
   @input
-  @hint("Final message position relative to this object, in cm (above and left of the control box, in clear air above the crown)")
-  finalMessageOffset: vec3 = new vec3(-18, 52, 0)
+  @hint("Final message position relative to this object, in cm (centred over the press, in clear air above the crown and cylinder)")
+  finalMessageOffset: vec3 = new vec3(-35, 64, 0)
 
   @input
   @hint("Text size of the final message (font size)")

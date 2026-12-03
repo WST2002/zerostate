@@ -53,6 +53,8 @@ const LABEL_OCCLUDERS = [
  * right above the disconnect, so it hides there (it only applies to the gravity label).
  */
 const GRAVITY_LABEL_SHIELD = "DisconnectLabelShield"
+/** The power and line-side labels end this far (cm) to the viewer's left of the feed riser centre (riser is 4 cm wide). */
+const FEED_LABEL_GAP_CM = 3.5
 /** Subtrees that are not machine body: energy lines, locks, slot marker, control discs and UI. */
 const NOT_BODY = [
   PART.powerLine,
@@ -147,7 +149,7 @@ export class ZeroStateMain extends BaseScriptComponent {
   resetLockSeconds: number = 0.8
 
   @input
-  @hint("Flywheel speed on the hydraulic unit while the press runs, in degrees per second")
+  @hint("Flywheel speed (drive motor on the crown) while the press runs, in degrees per second")
   @widget(new SliderWidget(0, 720, 10))
   flywheelDegPerSecond: number = 140
 
@@ -328,10 +330,11 @@ export class ZeroStateMain extends BaseScriptComponent {
     this.cameraObject = this.camera ?? this.findCamera()
     if (this.labelsUI) {
       if (this.cameraObject) this.labelsUI.setCamera(this.cameraObject)
-      this.labelsUI.registerLabel("power", requireChild(root, PART.labelPower), LABEL_TEXT.power)
+      // The power and line-side labels end right at the red feed riser, so they read as its label from every angle.
+      this.labelsUI.registerLabel("power", requireChild(root, PART.labelPower), LABEL_TEXT.power, FEED_LABEL_GAP_CM)
       this.labelsUI.registerLabel("pressure", requireChild(root, PART.labelPressure), LABEL_TEXT.pressure)
       this.labelsUI.registerLabel("gravity", requireChild(root, PART.labelGravity), LABEL_TEXT.gravity)
-      this.labelsUI.registerLabel(LINE_SIDE_LABEL, requireChild(root, PART.labelLineSide), LINE_SIDE_TEXT)
+      this.labelsUI.registerLabel(LINE_SIDE_LABEL, requireChild(root, PART.labelLineSide), LINE_SIDE_TEXT, FEED_LABEL_GAP_CM)
       for (const name of LABEL_OCCLUDERS) this.labelsUI.addOccluder(requireChild(root, name))
       this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
     }
@@ -619,13 +622,14 @@ export class ZeroStateMain extends BaseScriptComponent {
       if (this.labelsUI) this.labelsUI.setLabelText("pressure", this.pressureLabelText())
     }
     if (this.state.getPhase() === "running") {
-      // The press visibly runs: the flywheel on the hydraulic unit turns until STOP.
+      // The press visibly runs: the flywheel on the drive motor (on the crown) turns until STOP.
       this.flywheelAngle = (this.flywheelAngle + this.flywheelDegPerSecond * dt) % 360
       const spin = quat.angleAxis(this.flywheelAngle * (Math.PI / 180), vec3.forward())
       this.flywheel.getTransform().setLocalRotation(this.flywheelRest.multiply(spin))
     }
     if (this.state.getPhase() !== "stopped") return
-    const pulse = 0.65 + 0.35 * Math.sin(this.time * 4.0)
+    // Slow pulse 0.6-1.0: dim enough to read as a pulse, bright enough that every colour keeps its hue.
+    const pulse = 0.8 + 0.2 * Math.sin(this.time * 4.0)
     const flash = Math.floor(this.time * 8) % 2 === 0 ? 1.0 : 0.15
     this.applyLineSide(this.state.getSource("power") === "live" && this.isLineFlashing("power") ? flash : pulse)
     for (const s of ENERGY_SOURCES) {

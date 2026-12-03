@@ -103,6 +103,6 @@
     - '// @input vec4 statusColor = "{1.0, 0.85, 0.8, 1.0}" {"hint":"Colour of the status line (keep it light)", "widget":"color"}'
     - '// @input string finalMessage = "Zero energy verified\nTraining simulation" {"hint":"Final message shown after a successful Try start (a line break starts a new line)"}'
     - '// @input vec4 finalMessageColor = "{0.9, 1.0, 0.9, 1.0}" {"hint":"Colour of the final message (keep it light: the display is additive)", "widget":"color"}'
-    - '// @input vec3 finalMessageOffset = {-18,52,0} {"hint":"Final message position relative to this object, in cm (above and left of the control box, in clear air above the crown)"}'
+    - '// @input vec3 finalMessageOffset = {-35,64,0} {"hint":"Final message position relative to this object, in cm (centred over the press, in clear air above the crown and cylinder)"}'
     - '// @input float finalMessageSize = 120 {"hint":"Text size of the final message (font size)", "widget":"slider", "min":30, "max":240, "step":2}'
     - '// @ui {"widget":"group_end"}'

@@ -10,7 +10,15 @@
  */
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
 
-type LabelEntry = {root: SceneObject; text: Text; anchor: SceneObject; energyPresent: boolean; blocked: boolean}
+/** endGap: cm between the anchor and the text end, towards the viewer's left (0 = text centred on the anchor). */
+type LabelEntry = {
+  root: SceneObject
+  text: Text
+  anchor: SceneObject
+  energyPresent: boolean
+  blocked: boolean
+  endGap: number
+}
 /** onlyFor: label keys this occluder hides (null = every label). */
 type Occluder = {t: Transform; onlyFor: string[] | null}
 
@@ -62,13 +70,19 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     this.cameraTransform = cameraObject.getTransform()
   }
 
-  registerLabel(key: string, anchor: SceneObject, value: string): void {
+  /**
+   * endGap > 0: the anchor sits inside a thin part (the red feed riser) and the text ends endGap cm to the viewer's
+   * left of it, so from every angle the label touches that part instead of floating over its neighbours.
+   */
+  registerLabel(key: string, anchor: SceneObject, value: string, endGap: number = 0): void {
     const root = createChildSceneObjectWithParentLayer("Label_" + key, anchor)
     const text = root.createComponent("Component.Text") as Text
     text.text = value
     text.size = this.labelTextSize
     text.depthTest = true
-    text.horizontalAlignment = HorizontalAlignment.Center
+    text.horizontalAlignment = endGap > 0 ? HorizontalAlignment.Right : HorizontalAlignment.Center
+    // Right-aligned in a layout rect that ends at the label origin, so the text ends exactly there.
+    if (endGap > 0) text.layoutRect = Rect.create(-15, 0, -2.25, 2.25)
     text.verticalAlignment = VerticalAlignment.Center
     text.textFill.color = this.labelColor
     text.backgroundSettings.enabled = true
@@ -76,7 +90,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     text.backgroundSettings.margins = Rect.create(1.2, 1.2, 0.6, 0.6)
     text.backgroundSettings.cornerRadius = 0.8
     root.enabled = false
-    this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false}
+    this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false, endGap}
   }
 
   setLabelText(key: string, value: string): void {
@@ -151,7 +165,10 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       if (l.root.enabled !== show) l.root.enabled = show
       if (show) {
         // Yaw-only billboard: text front (+Z) faces the user.
-        l.root.getTransform().setWorldRotation(quat.angleAxis(Math.atan2(dx, dz), vec3.up()))
+        const facing = quat.angleAxis(Math.atan2(dx, dz), vec3.up())
+        const t = l.root.getTransform()
+        t.setWorldRotation(facing)
+        if (l.endGap > 0) t.setWorldPosition(p.add(facing.multiplyVec3(new vec3(-l.endGap, 0, 0))))
       }
     }
   }
