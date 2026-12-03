@@ -1,40 +1,45 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {getMain, ZeroStateLeafInteractor} from "./ZeroStateLeafInteractor"
+import {getProbe, ZeroStateLeafInteractor} from "./ZeroStateLeafInteractor"
+import {isGrey} from "./ZeroStateProbe"
 
 /** 3. Closing the pressure valve turns its line amber; only the bleed valve turns it grey. */
 @component
 export class ZS3_PressureValveThenBleed extends Scenario {
   async run(): Promise<void> {
-    const main = getMain()
+    const p = getProbe()
     const ix = new ZeroStateLeafInteractor()
-    await ix.resetAndStop(main)
+    await ix.resetAndStop(p)
     // Bleeding before the ball valve is closed must not make the line safe,
     // but it gives feedback: "Close valve first", the pressure line flashes red, a short buzz.
-    const buzzesBefore = main.getBuzzCount()
+    const buzzesBefore = p.getBuzzCount()
     await ix.pinch("BleedValve")
-    expect(main.getSourceState("pressure")).toBe("live")
-    expect(main.getLineColor("pressure")).toBe("red")
-    expect(main.isWrongOrderWarning()).toBe(true)
-    expect(main.getLabelText("pressure")).toBe("Close valve first")
-    expect(main.isLineFlashing("pressure")).toBe(true)
-    expect(main.isLineFlashing("power")).toBe(false)
-    expect(main.getBuzzCount()).toBe(buzzesBefore + 1)
+    expect(p.getSourceState("pressure")).toBe("live")
+    expect(p.getLineColor("pressure")).toBe("red")
+    expect(p.isWrongOrderWarning()).toBe(true)
+    expect(p.getLabelText("pressure")).toBe("Close valve first")
+    expect(p.isLineFlashing("pressure")).toBe(true)
+    expect(p.isLineFlashing("power")).toBe(false)
+    expect(p.getBuzzCount()).toBe(buzzesBefore + 1)
     // The warning ends after about 2 s and the label returns to normal.
     await sleep(2200)
-    expect(main.isWrongOrderWarning()).toBe(false)
-    expect(main.getLabelText("pressure")).toBe("2400 psi live")
+    expect(p.isWrongOrderWarning()).toBe(false)
+    expect(p.getLabelText("pressure")).toBe("2,400 psi live")
     await ix.pinch("BallValve")
-    expect(main.getLineColor("pressure")).toBe("amber")
-    expect(main.isLockVisible("pressure")).toBe(true)
-    expect(main.getLabelText("pressure")).toBe("2400 psi trapped")
+    expect(p.getLineColor("pressure")).toBe("amber")
+    // Trapped reads as a clear yellow, not the orange of the safety block (ratios: the line pulses 0.3-1.0 bright).
+    const trapped = p.getLineMaterialColor("pressure")
+    expect(trapped !== null && trapped.x > 0.2 && trapped.y > trapped.x * 0.75 && trapped.z < trapped.y * 0.4).toBe(true)
+    expect(p.isLockVisible("pressure")).toBe(true)
+    expect(p.getLabelText("pressure")).toBe("2,400 psi trapped")
     // Other actions do not release trapped pressure.
     await ix.pinch("Disconnect")
     await sleep(500)
-    expect(main.getLineColor("pressure")).toBe("amber")
+    expect(p.getLineColor("pressure")).toBe("amber")
     await ix.pinch("BleedValve")
-    expect(main.getLineColor("pressure")).toBe("grey")
-    expect(main.isWrongOrderWarning()).toBe(false)
+    expect(p.getLineColor("pressure")).toBe("grey")
+    expect(isGrey(p.getLineMaterialColor("pressure"))).toBe(true)
+    expect(p.isWrongOrderWarning()).toBe(false)
   }
 }

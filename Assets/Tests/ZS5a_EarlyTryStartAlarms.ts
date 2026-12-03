@@ -1,33 +1,42 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
+import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {sleep} from "Leaf.lspkg/Utils/common/Utils"
-import {getMain, ZeroStateLeafInteractor} from "./ZeroStateLeafInteractor"
+import {getProbe, ZeroStateLeafInteractor} from "./ZeroStateLeafInteractor"
 
-/** 5a. Try start with a line still live sets off the alarm and flashes that line. */
+/**
+ * 5a. Try start with a line still live sets off the alarm and flashes that line.
+ * Checked right after the pinch with an alarm start count and the remaining flash time (Lens time), so a slow
+ * preview cannot make it flaky.
+ */
 @component
 export class ZS5a_EarlyTryStartAlarms extends Scenario {
   async run(): Promise<void> {
-    const main = getMain()
+    const p = getProbe()
     const ix = new ZeroStateLeafInteractor()
-    await ix.resetAndStop(main)
+    await ix.resetAndStop(p)
     await ix.pinch("Disconnect")
-    await ix.pinch("TryStartButton")
-    expect(main.isAlarmPlaying()).toBe(true)
-    expect(main.isFlashing()).toBe(true)
-    const flashed = main.getLastFlashedSources()
+    const alarmsBefore = p.getAlarmCount()
+    const tryStart = findInteractableByName("TryStartButton", undefined, true)
+    if (!tryStart) throw new Error('Interactable "TryStartButton" not found or not enabled')
+    await ix.trigger(tryStart)
+    expect(p.getAlarmCount()).toBe(alarmsBefore + 1)
+    expect(p.isFlashing()).toBe(true)
+    // The flash lasts longer than a glance: well over 2 s are still left right after the pinch.
+    expect(p.getFlashSecondsLeft() > 2).toBe(true)
+    expect(p.isLineFlashing("pressure")).toBe(true)
+    expect(p.isLineFlashing("gravity")).toBe(true)
+    expect(p.isLineFlashing("power")).toBe(false)
+    const flashed = p.getLastFlashedSources()
     expect(flashed.indexOf("pressure") >= 0).toBe(true)
     expect(flashed.indexOf("gravity") >= 0).toBe(true)
     expect(flashed.indexOf("power") >= 0).toBe(false)
-    expect(main.getStatusLine()).toBe("Still live:\npressure, gravity")
-    expect(main.getPhase()).toBe("stopped")
-    expect(main.isFinalMessageVisible()).toBe(false)
-    expect(main.isMachineGreen()).toBe(false)
-    // The flash lasts longer than a glance (still on after 3 s) ...
-    await sleep(3000)
-    expect(main.isFlashing()).toBe(true)
-    // ... and the next successful action ends it and hides the status line.
+    expect(p.getStatusLine()).toBe("Still live:\npressure, gravity")
+    expect(p.getPhase()).toBe("stopped")
+    expect(p.isFinalMessageVisible()).toBe(false)
+    expect(p.isMachineGreen()).toBe(false)
+    // The next successful action ends the flash and hides the status line.
     await ix.pinch("BallValve")
-    expect(main.isFlashing()).toBe(false)
-    expect(main.getStatusLine()).toBe("")
+    expect(p.isFlashing()).toBe(false)
+    expect(p.getStatusLine()).toBe("")
   }
 }
