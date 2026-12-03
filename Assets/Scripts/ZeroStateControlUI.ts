@@ -7,7 +7,7 @@
  * Attach to an authored SceneObject on the control box front face (local +Z points at the user).
  * Buttons use the Ghost style (no dark fill): the bright face colour comes from the authored discs
  * behind them (StopRing red, TryStartRing light), because dark fills vanish on the additive display.
- * Each button is centred on its disc; an inactive button gets a dim disc face.
+ * Each button is centred on its disc; an inactive button gets a dim (mid-grey, not black) disc face and a dim caption.
  */
 import Event from "InteractionKit.lspkg/Utils/Event"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
@@ -15,6 +15,8 @@ import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility
 import {findChild} from "./ZeroStateSceneContracts"
 
 type Face = {material: Material | null; base: vec4}
+
+const CAPTION_COLOR = new vec4(1, 0.95, 0.92, 1)
 
 @component
 export class ZeroStateControlUI extends BaseScriptComponent {
@@ -66,9 +68,9 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   tryStartLabel: string = "TRY START"
 
   @input
-  @hint("Brightness of an inactive button face (0-1 of its normal colour)")
+  @hint("Brightness of an inactive button face and caption (0-1 of the normal colour; keep it visible on the additive display)")
   @widget(new SliderWidget(0.05, 1, 0.05))
-  inactiveFaceDim: number = 0.5
+  inactiveFaceDim: number = 0.45
 
   @input("vec4", "{0.9, 0.96, 0.92, 1.0}")
   @hint("Face colour of the RESET button (light: the display is additive)")
@@ -76,8 +78,8 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   resetFaceColor: vec4 = new vec4(0.9, 0.96, 0.92, 1.0)
 
   @input
-  @hint("Status line position relative to this object, in cm (just above the control box)")
-  statusOffset: vec3 = new vec3(0, 27, 0)
+  @hint("Status line position relative to this object, in cm (over the ram, left of the control box, between the ram and the crown)")
+  statusOffset: vec3 = new vec3(-29, 27, -37)
 
   @input
   @hint("Text size of the status line (font size)")
@@ -114,6 +116,7 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   private stopButton: Button
   private tryStartButton: Button
   private stopCaption: Text
+  private tryCaption: Text
   private stopFaceLook: Face
   private tryFaceLook: Face
   private statusObject: SceneObject
@@ -144,10 +147,11 @@ export class ZeroStateControlUI extends BaseScriptComponent {
     this.stopButton = this.makeButton(root, "StopButton", stopPos, () => this.onStop.invoke())
     this.tryStartButton = this.makeButton(root, "TryStartButton", tryPos, () => this.onTryStart.invoke())
     const caption = new vec3(0, this.buttonDiameterCm / 2 + 2.6, 0.2)
-    const captionColor = new vec4(1, 0.95, 0.92, 1)
+    const captionColor = CAPTION_COLOR
     this.stopCaption = this.makeText(root, "StopCaption", this.stopLabel, stopPos.add(caption), this.captionSize, captionColor)
       .getComponent("Component.Text") as Text
-    this.makeText(root, "TryStartCaption", this.tryStartLabel, tryPos.add(caption), this.captionSize, captionColor)
+    this.tryCaption = this.makeText(root, "TryStartCaption", this.tryStartLabel, tryPos.add(caption), this.captionSize, captionColor)
+      .getComponent("Component.Text") as Text
     this.statusObject = this.makeText(root, "StatusLine", "", this.statusOffset, this.statusSize, this.statusColor)
     this.statusText = this.statusObject.getComponent("Component.Text") as Text
     this.statusObject.enabled = false
@@ -218,6 +222,8 @@ export class ZeroStateControlUI extends BaseScriptComponent {
     this.tint(this.stopFaceLook, this.stopActive ? stopColor : this.dim(stopColor))
     this.tint(this.tryFaceLook, this.tryActive ? this.tryFaceLook.base : this.dim(this.tryFaceLook.base))
     this.stopCaption.text = this.resetMode ? this.resetLabel : this.stopLabel
+    this.stopCaption.textFill.color = this.stopActive ? CAPTION_COLOR : this.dim(CAPTION_COLOR)
+    this.tryCaption.textFill.color = this.tryActive ? CAPTION_COLOR : this.dim(CAPTION_COLOR)
   }
 
   setStopActive(active: boolean): void {

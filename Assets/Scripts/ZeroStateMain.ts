@@ -28,7 +28,7 @@ const LABEL_TEXT: Record<EnergySource, string> = {
 const PRESSURE_TRAPPED_TEXT = "2400 psi trapped"
 const BLEED_TOO_EARLY_TEXT = "Close valve first"
 
-/** Body materials that turn green once zero energy is verified (lines, locks, tags and slot keep their own). */
+/** Body materials that turn green once zero energy is verified (lines, locks, tags and the safety block keep their own). */
 const BODY_MATERIALS = ["ZS_Body", "ZS_Steel", "ZS_DarkMetal", "ZS_Yellow"]
 /** Solid body meshes a far label must not show through (the open frame beams are not listed on purpose). */
 const LABEL_OCCLUDERS = [
@@ -126,6 +126,11 @@ export class ZeroStateMain extends BaseScriptComponent {
   flashSeconds: number = 5
 
   @input
+  @hint("Seconds the top button ignores pinches (and shows dim) after RESET, so a double pinch cannot press STOP")
+  @widget(new SliderWidget(0, 3, 0.1))
+  resetLockSeconds: number = 0.8
+
+  @input
   @hint("Seconds of wrong-order feedback (bleed before the ball valve)")
   @widget(new SliderWidget(0.5, 5, 0.1))
   wrongOrderSeconds: number = 2
@@ -206,6 +211,7 @@ export class ZeroStateMain extends BaseScriptComponent {
   private flashUntil = -1
   private lastFlashed: EnergySource[] = []
   private bleedWarnUntil = -1
+  private topLockedUntil = -1
   private cameraObject: SceneObject | null = null
   private ready = false
   private placedAfterTracking = false
@@ -306,6 +312,7 @@ export class ZeroStateMain extends BaseScriptComponent {
     this.flashUntil = -1
     this.lastFlashed = []
     this.bleedWarnUntil = -1
+    this.topLockedUntil = -1
     this.lastReleasePos = null
     this.disconnectLever.getTransform().setLocalRotation(this.leverRest)
     this.ballValveHandle.getTransform().setLocalRotation(this.handleRest)
@@ -388,6 +395,10 @@ export class ZeroStateMain extends BaseScriptComponent {
   isTryStartActive(): boolean {
     return this.controlUI.isTryStartActive()
   }
+  /** True while the top button ignores pinches right after RESET. */
+  isTopButtonLocked(): boolean {
+    return this.time < this.topLockedUntil
+  }
   isBlockSnapped(): boolean {
     return this.blockSnapped
   }
@@ -408,10 +419,14 @@ export class ZeroStateMain extends BaseScriptComponent {
   }
   isMachineGreen(): boolean {
     if (this.bodyMats.length === 0) return false
-    return this.bodyMats.every((m) => {
-      const c = m.material.mainPass.baseColor
-      return c.y > 0.5 && c.y > c.x * 1.5 && c.y > c.z * 1.3
-    })
+    return this.bodyMats.every((m) => isGreen(m.material.mainPass.baseColor))
+  }
+  isSlotOutlineGreen(): boolean {
+    return !!this.slotMat && isGreen(this.slotMat.mainPass.baseColor)
+  }
+  isSafetyBlockGreen(): boolean {
+    const m = firstMaterial(this.block)
+    return !!m && isGreen(m.mainPass.baseColor)
   }
   getBodyMaterialCount(): number {
     return this.bodyMats.length
@@ -445,9 +460,13 @@ export class ZeroStateMain extends BaseScriptComponent {
   // ---------- interactions ----------
 
   private onStopPressed(): void {
+    if (this.isTopButtonLocked()) return
     if (this.state.getPhase() === "complete") {
       // The top button reads RESET after zero energy is verified: train again.
       this.resetSimulation()
+      // A double pinch on RESET must not press STOP straight away: the top button rests (dim) for a moment.
+      this.topLockedUntil = this.time + this.resetLockSeconds
+      this.controlUI.setStopActive(false)
       return
     }
     if (!this.state.stop()) return
@@ -534,13 +553,15 @@ export class ZeroStateMain extends BaseScriptComponent {
       this.controlUI.setStopActive(true)
       this.controlUI.showFinalMessage()
       this.setBodyGreen(true)
+      // The safety block keeps its own colour; the slot outline under it turns green with the machine.
+      if (this.slotMat) this.slotMat.mainPass.baseColor = this.verifiedColor
       this.refresh()
       return
     }
     if (result.liveSources.length === 0) return // not stopped yet
     this.lastFlashed = result.liveSources
     this.flashUntil = this.time + this.flashSeconds
-    this.controlUI.showStatus("Still live: " + result.liveSources.join(", "))
+    this.controlUI.showStatus("Still live:\n" + result.liveSources.join(", "))
     if (this.audio) this.audio.playAlarm()
   }
 
@@ -635,6 +656,10 @@ export class ZeroStateMain extends BaseScriptComponent {
       if (this.autoPlace && this.state.getPhase() === "running") this.placeInFrontOfUser()
     }
     this.updateTweens(dt)
+    if (this.topLockedUntil > 0 && this.time >= this.topLockedUntil) {
+      this.topLockedUntil = -1
+      if (this.state.getPhase() === "running") this.controlUI.setStopActive(true)
+    }
     if (this.flashUntil > 0 && this.time >= this.flashUntil) this.clearFlash()
     if (this.bleedWarnUntil > 0 && this.time >= this.bleedWarnUntil) {
       this.bleedWarnUntil = -1
@@ -747,4 +772,8 @@ export class ZeroStateMain extends BaseScriptComponent {
     }
     return undefined
   }
+}
+
+function isGreen(c: vec4): boolean {
+  return c.y > 0.5 && c.y > c.x * 1.5 && c.y > c.z * 1.3
 }

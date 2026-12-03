@@ -41,6 +41,7 @@
     machineRoot: false
     placeDistanceCm: false
     ramSettleSeconds: false
+    resetLockSeconds: false
     safeColor: false
     slotGlowColor: false
     snapDistanceCm: false
@@ -69,6 +70,7 @@
       blockReturnSeconds: 0.400000
       ramSettleSeconds: 0.400000
       flashSeconds: !<float> 2.000000
+      resetLockSeconds: 0.800000
       wrongOrderSeconds: !<float> 2.000000
       liveColor: !<Vec4> {x: 1.000000, y: 0.120000, z: 0.080000, w: 1.000000}
       trappedColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.050000, w: 1.000000}
@@ -101,6 +103,7 @@
     - '// @input float blockReturnSeconds = 0.4 {"hint":"Seconds the block takes to slide back to its bracket when released away from the slot", "widget":"slider", "min":0.1, "max":2, "step":0.05}'
     - '// @input float ramSettleSeconds = 0.4 {"hint":"Seconds the ram takes to settle onto the snapped block", "widget":"slider", "min":0.1, "max":2, "step":0.05}'
     - '// @input float flashSeconds = 5 {"hint":"Seconds the live lines flash after an early Try start (a successful action ends it sooner)", "widget":"slider", "min":0.5, "max":10, "step":0.1}'
+    - '// @input float resetLockSeconds = 0.8 {"hint":"Seconds the top button ignores pinches (and shows dim) after RESET, so a double pinch cannot press STOP", "widget":"slider", "min":0, "max":3, "step":0.1}'
     - '// @input float wrongOrderSeconds = 2 {"hint":"Seconds of wrong-order feedback (bleed before the ball valve)", "widget":"slider", "min":0.5, "max":5, "step":0.1}'
     - '// @input vec4 liveColor = "{1.0, 0.12, 0.08, 1.0}" {"hint":"Line colour: energy live", "widget":"color"}'
     - '// @input vec4 trappedColor = "{1.0, 0.62, 0.05, 1.0}" {"hint":"Line colour: pressure isolated but still trapped", "widget":"color"}'
