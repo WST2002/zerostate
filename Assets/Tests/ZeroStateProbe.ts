@@ -198,7 +198,7 @@ export function isGrey(c: vec4 | null): boolean {
   return !!c && Math.abs(c.x - c.y) < 0.1 && Math.abs(c.y - c.z) < 0.1 && c.x > 0.3
 }
 
-/** Live red: red clearly above green and blue (any point of the 0.3-1.0 pulse). */
+/** Live red: red clearly above green and blue (any point of the 0.6-1.0 pulse). */
 export function isRed(c: vec4 | null): boolean {
   return !!c && c.x > c.y * 2 && c.x > c.z * 2 && c.x > 0.2
 }

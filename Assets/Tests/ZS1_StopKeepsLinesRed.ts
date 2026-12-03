@@ -15,7 +15,7 @@ export class ZS1_StopKeepsLinesRed extends Scenario {
     await sleep(500)
     expect(p.getPhase()).toBe("running")
     expect(p.isMotorHumPlaying()).toBe(true)
-    // While running: no labels, and the flywheel on the hydraulic unit turns.
+    // While running: no labels, and the flywheel on the drive motor turns.
     for (const s of ["power", "pressure", "gravity"] as const) expect(p.isLabelVisible(s)).toBe(false)
     const a0 = p.getFlywheelAngle()
     await sleep(300)

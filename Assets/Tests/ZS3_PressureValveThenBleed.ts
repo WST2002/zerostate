@@ -28,7 +28,7 @@ export class ZS3_PressureValveThenBleed extends Scenario {
     expect(p.getLabelText("pressure")).toBe("2,400 psi live")
     await ix.pinch("BallValve")
     expect(p.getLineColor("pressure")).toBe("amber")
-    // Trapped reads as a clear yellow, not the orange of the safety block (ratios: the line pulses 0.3-1.0 bright).
+    // Trapped reads as a clear yellow, not the orange of the safety block (ratios: the line pulses 0.6-1.0 bright).
     const trapped = p.getLineMaterialColor("pressure")
     expect(trapped !== null && trapped.x > 0.2 && trapped.y > trapped.x * 0.75 && trapped.z < trapped.y * 0.4).toBe(true)
     expect(p.isLockVisible("pressure")).toBe(true)
