@@ -1,14 +1,23 @@
-ZeroState LEAF results — 2026-12-03 12:58 IST
-Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF panel. Auto Run OFF.
+ZeroState LEAF results — 2026-12-03 15:32 IST
+Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel). Auto Run OFF.
 
-PASS zs1-stop-keeps-lines-red
-PASS zs2-disconnect-locks-power
-PASS zs3-pressure-valve-then-bleed
-PASS zs4-block-under-ram
-PASS zs5a-early-try-start-alarms
-PASS zs5b-zero-energy-verified
-PASS zs6-reset-trains-again
+PASS zs1-stop-keeps-lines-red        (4.3 s)
+PASS zs2-disconnect-locks-power      (3.1 s)
+PASS zs3-pressure-valve-then-bleed   (9.3 s)
+PASS zs4-block-under-ram             (6.7 s)
+PASS zs5a-early-try-start-alarms     (5.4 s)
+PASS zs5b-zero-energy-verified       (8.9 s)
+PASS zs6-reset-trains-again          (12.1 s)
 SUMMARY passed=7 failed=0
 
-New in this run: ZS5a checks the two-line "Still live:" text; ZS5b checks that the safety block keeps its own colour and the slot outline turns green; ZS6 checks that a second pinch within 0.8 s of RESET does nothing (phase stays running, top button dim and inactive), then that the top button wakes up.
+ZS5a was also run 3 times in a row on its own after the robustness change: 3/3 PASS.
+
+New in this run:
+- ZS1: labels hidden while running and all three shown after STOP; the line side of the power line is red; the flywheel turns while running and stops on STOP.
+- ZS2: the load side of the power line (disconnect -> motor) is grey, the line side (wall feed -> disconnect) stays red, the padlock and its tag are enabled; the power label hides and "Line side live" shows.
+- ZS3: the trapped colour is a clear yellow (not the orange of the safety block); at the end the pressure line material is grey.
+- ZS5a: checks the alarm start count and the remaining flash time right after the pinch (Lens time), not "is playing" after a real-time sleep.
+- ZS6: the bare catch re-throws anything except the expected timeout/refusal; after RESET the flywheel turns again and "Line side live" is hidden.
+- Colour checks use ratios, so they hold at any point of the slow 0.3-1.0 line pulse.
+- Test-only hooks (dropBlockAt and the state getters) live in Assets/Tests/ZeroStateProbe.ts, not in ZeroStateMain.
 Logger errors during the run: 0.
