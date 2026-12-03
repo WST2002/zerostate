@@ -9,7 +9,7 @@
     - !<own> b1fca929-5d6e-466c-8de1-b0a91f02d976
     - !<own> 6e447032-9ead-4670-a3a8-1004c0b336fd
     - !<own> 6b096756-eb43-4e85-80a0-e90b538e0d20
-    - !<own> b0cc24bc-b5b6-4129-855d-9633a1511b4b
+    - !<own> 80764593-3515-46d0-84e6-4293ca474056
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -560,7 +560,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 86.000000, y: 88.000000, z: 12.000000}
+    Position: {x: 52.000000, y: 88.000000, z: 12.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 4.000000, y: 56.000000, z: 4.000000}
     HasSegmentScaleCompensation: false
@@ -1013,22 +1013,6 @@
   BlendNormals: false
   BlendShapes:
     {}
-- !<ScriptComponent/2915a391-ddb4-4a2f-8df8-a2896907054a>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/2a071f78-ac49-4d79-ab82-debaaaba9266>
   PrefabRemaps:
     []
@@ -1142,6 +1126,7 @@
     snapHeightToleranceCm: true
     blockReturnSeconds: true
     ramSettleSeconds: true
+    resetLockSeconds: true
     wrongOrderSeconds: true
     liveColor: true
     trappedColor: true
@@ -1165,6 +1150,7 @@
       blockReturnSeconds: 0.400000
       ramSettleSeconds: 0.400000
       flashSeconds: !<float> 5.000000
+      resetLockSeconds: 0.800000
       wrongOrderSeconds: !<float> 2.000000
       liveColor: !<Vec4> {x: 1.000000, y: 0.120000, z: 0.080000, w: 1.000000}
       trappedColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.050000, w: 1.000000}
@@ -1345,6 +1331,22 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<ScriptComponent/38128e4c-234c-4f50-91a7-1c7167998a8e>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<ScriptComponent/38186bfc-fc30-4de4-8dd2-b5da0a2c487d>
   PrefabRemaps:
     []
@@ -1468,7 +1470,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 86.000000, y: 130.000000, z: 24.000000}
+    Position: {x: 52.000000, y: 130.000000, z: 24.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2272,7 +2274,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 80.000000, y: 82.500000, z: -42.000000}
+    Position: {x: 60.000000, y: 82.500000, z: -42.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 5.000000, y: 165.000000, z: 5.000000}
     HasSegmentScaleCompensation: false
@@ -2432,10 +2434,7 @@
     stopLabel: true
     resetLabel: true
     tryStartLabel: true
-    inactiveFaceDim: true
     resetFaceColor: true
-    statusOffset: true
-    statusSize: true
     statusColor: true
   ScriptTypesDefault:
     {}
@@ -2450,10 +2449,10 @@
       stopLabel: STOP
       resetLabel: RESET
       tryStartLabel: TRY START
-      inactiveFaceDim: 0.300000
+      inactiveFaceDim: 0.450000
       resetFaceColor: !<Vec4> {x: 0.900000, y: 0.960000, z: 0.920000, w: 1.000000}
-      statusOffset: !<Vec3> {x: 0.000000, y: 27.000000, z: 0.000000}
-      statusSize: !<float> 80.000000
+      statusOffset: !<Vec3> {x: -29.000000, y: 29.500000, z: -37.200001}
+      statusSize: !<float> 100.000000
       statusColor: !<Vec4> {x: 1.000000, y: 0.850000, z: 0.800000, w: 1.000000}
       finalMessage: |-
         Zero energy verified
@@ -2516,9 +2515,9 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -60.000000, y: 97.000000, z: -58.000000}
+    Position: {x: -40.000000, y: 92.000000, z: -50.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    Scale: {x: 1.400000, y: 1.400000, z: 1.400000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -2815,7 +2814,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 86.000000, y: 60.000000, z: 15.000000}
+    Position: {x: 52.000000, y: 60.000000, z: 15.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 4.000000, y: 4.000000, z: 10.000000}
     HasSegmentScaleCompensation: false
@@ -2853,6 +2852,21 @@
     []
   Components:
     - !<own> 335c5f8b-2917-49e8-8af5-220696e9bc09
+- !<SceneObject/80764593-3515-46d0-84e6-4293ca474056>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 38128e4c-234c-4f50-91a7-1c7167998a8e
 - !<SceneObject/82a4b4e8-283b-441c-8b94-9fdc50c958f2>
   PrefabRemaps:
     []
@@ -3224,9 +3238,9 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 56.000000, y: 60.000000, z: 18.000000}
+    Position: {x: 38.000000, y: 60.000000, z: 18.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 64.000000, y: 4.000000, z: 4.000000}
+    Scale: {x: 28.000000, y: 4.000000, z: 4.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
@@ -3406,7 +3420,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> af840391-0ca6-479d-9b59-6299b3ace26a
+    - !<reference> 2090b0ad-9c1d-41f0-a211-7d8ba6e5975f
   Mesh: !<reference> d5ffe22d-4e39-4b1b-806f-0652f3379362
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -3645,7 +3659,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 86.000000, y: 160.000000, z: -11.500000}
+    Position: {x: 52.000000, y: 160.000000, z: -11.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 4.000000, y: 4.000000, z: 51.000000}
     HasSegmentScaleCompensation: false
@@ -3711,29 +3725,14 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 69.000000, y: 122.000000, z: 12.500000}
-    Rotation: {x: 0.000000, y: -36.200001, z: 0.000000}
-    Scale: {x: 34.000000, y: 3.000000, z: 4.000000}
+    Position: {x: 52.000000, y: 122.000000, z: 9.500000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 3.000000, y: 3.000000, z: 9.000000}
     HasSegmentScaleCompensation: false
   Children:
     []
   Components:
     - !<own> b5b36bed-84de-4ba7-b591-8826dc4bfd86
-- !<SceneObject/b0cc24bc-b5b6-4129-855d-9633a1511b4b>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 2915a391-ddb4-4a2f-8df8-a2896907054a
 - !<SceneObject/b1fca929-5d6e-466c-8de1-b0a91f02d976>
   PrefabRemaps:
     []
@@ -4388,7 +4387,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 100.000000, y: 128.000000, z: 30.000000}
+    Position: {x: 40.000000, y: 155.000000, z: 24.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -4918,7 +4917,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 86.000000, y: 151.000000, z: 12.000000}
+    Position: {x: 52.000000, y: 151.000000, z: 12.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 4.000000, y: 18.000000, z: 4.000000}
     HasSegmentScaleCompensation: false
@@ -5185,7 +5184,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 82.000000, y: 160.000000, z: -42.000000}
+    Position: {x: 56.000000, y: 160.000000, z: -42.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 12.000000, y: 10.000000, z: 10.000000}
     HasSegmentScaleCompensation: false
