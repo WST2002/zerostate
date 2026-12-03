@@ -20,11 +20,17 @@ export const PART = {
   blockMesh: "BlockMesh",
   blockSlot: "BlockSlot",
   powerLine: "PowerLine",
+  /** Load side of the power line (disconnect -> motor): goes safe when the disconnect is locked. */
+  powerLoadCable: "PowerMotorCable",
+  /** Line side of the power line (wall feed -> disconnect): stays live, it is upstream of the lock. */
+  powerLineSide: ["PowerFeed", "PowerFeedRun"],
+  flywheel: "Flywheel",
   pressureLine: "PressureLine",
   gravityLine: "GravityLine",
   labelPower: "LabelAnchor_Power",
   labelPressure: "LabelAnchor_Pressure",
   labelGravity: "LabelAnchor_Gravity",
+  labelLineSide: "LabelAnchor_LineSide",
   visual: "Visual",
 } as const
 

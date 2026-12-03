@@ -31,6 +31,7 @@
   ScriptInputsHidden:
     buttonDiameterCm: false
     buttonSpacingCm: false
+    captionDim: false
     captionSize: false
     finalMessage: false
     finalMessageColor: false
@@ -66,6 +67,7 @@
       resetLabel: RESET
       tryStartLabel: TRY START
       inactiveFaceDim: 0.300000
+      captionDim: 0.750000
       resetFaceColor: !<Vec4> {x: 0.900000, y: 0.960000, z: 0.920000, w: 1.000000}
       statusOffset: !<Vec3> {x: 0.000000, y: 27.000000, z: 0.000000}
       statusSize: !<float> 80.000000
@@ -93,13 +95,14 @@
     - '// @input string stopLabel = "STOP" {"hint":"Caption above the STOP button"}'
     - '// @input string resetLabel = "RESET" {"hint":"Caption of the top button after zero energy is verified"}'
     - '// @input string tryStartLabel = "TRY START" {"hint":"Caption above the Try start button"}'
-    - '// @input float inactiveFaceDim = 0.45 {"hint":"Brightness of an inactive button face and caption (0-1 of the normal colour; keep it visible on the additive display)", "widget":"slider", "min":0.05, "max":1, "step":0.05}'
+    - '// @input float inactiveFaceDim = 0.45 {"hint":"Brightness of an inactive button face (0-1 of the normal colour; keep it visible on the additive display)", "widget":"slider", "min":0.05, "max":1, "step":0.05}'
+    - '// @input float captionDim = 0.75 {"hint":"Brightness of an inactive button caption (0-1 of the normal colour; higher than the face so it stays readable)", "widget":"slider", "min":0.05, "max":1, "step":0.05}'
     - '// @input vec4 resetFaceColor = "{0.9, 0.96, 0.92, 1.0}" {"hint":"Face colour of the RESET button (light: the display is additive)", "widget":"color"}'
-    - '// @input vec3 statusOffset = {-29,27,-37} {"hint":"Status line position relative to this object, in cm (over the ram, left of the control box, between the ram and the crown)"}'
-    - '// @input float statusSize = 80 {"hint":"Text size of the status line (font size)", "widget":"slider", "min":30, "max":160, "step":2}'
+    - '// @input vec3 statusOffset = {-29,29.5,-37.2} {"hint":"Status line position relative to this object, in cm (over the ram, left of the control box, between the ram and the crown)"}'
+    - '// @input float statusSize = 110 {"hint":"Text size of the status line (font size)", "widget":"slider", "min":30, "max":160, "step":2}'
     - '// @input vec4 statusColor = "{1.0, 0.85, 0.8, 1.0}" {"hint":"Colour of the status line (keep it light)", "widget":"color"}'
     - '// @input string finalMessage = "Zero energy verified\nTraining simulation" {"hint":"Final message shown after a successful Try start (a line break starts a new line)"}'
     - '// @input vec4 finalMessageColor = "{0.9, 1.0, 0.9, 1.0}" {"hint":"Colour of the final message (keep it light: the display is additive)", "widget":"color"}'
-    - '// @input vec3 finalMessageOffset = {-12,52,0} {"hint":"Final message position relative to this object, in cm (above and left of the control box, in clear air above the crown)"}'
+    - '// @input vec3 finalMessageOffset = {-18,52,0} {"hint":"Final message position relative to this object, in cm (above and left of the control box, in clear air above the crown)"}'
     - '// @input float finalMessageSize = 120 {"hint":"Text size of the final message (font size)", "widget":"slider", "min":30, "max":240, "step":2}'
     - '// @ui {"widget":"group_end"}'

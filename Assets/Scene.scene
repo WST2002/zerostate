@@ -366,6 +366,26 @@
     - !<own> 9bb9c1e1-3bb6-4998-8edc-f4fa89f06be7
   Components:
     []
+- !<RenderMeshVisual/08b96c9f-7d8c-48d8-a524-9c3608c71b85>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 7d98d991-52f0-424d-8d08-b8f2bead3a4a
+  Mesh: !<reference> 4b9b3ac1-0d44-44f6-9656-7224db4795b3
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/08e3cc22-f2e1-49fb-9ddc-145fe6547ce3>
   PrefabRemaps:
     []
@@ -396,6 +416,26 @@
     - !<own> 6a99bdcf-c194-46c1-ba16-945f1d48a1dd
   Components:
     []
+- !<RenderMeshVisual/093e9a3e-b1ba-4e8b-b6fd-62701aa140c4>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> af840391-0ca6-479d-9b59-6299b3ace26a
+  Mesh: !<reference> d5ffe22d-4e39-4b1b-806f-0652f3379362
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/0949f284-74dd-4221-ad84-d8de7f372e2d>
   PrefabRemaps:
     []
@@ -1127,9 +1167,9 @@
     blockReturnSeconds: true
     ramSettleSeconds: true
     resetLockSeconds: true
+    flywheelDegPerSecond: true
     wrongOrderSeconds: true
     liveColor: true
-    trappedColor: true
     safeColor: true
     verifiedColor: true
     slotGlowColor: true
@@ -1139,6 +1179,7 @@
   ScriptInputs:
     "":
       machineRoot: !<reference.SceneObject> 6e447032-9ead-4670-a3a8-1004c0b336fd
+      camera: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
       controlUI: !<MappingBased.AssignableType_1> 6fc9cc0f-2d36-4a25-99c8-43d0fa040540
       labelsUI: !<MappingBased.AssignableType_2> ce71adaf-1e41-46a4-b322-96ea253966bd
       audio: !<MappingBased.AssignableType_3> f9287575-aaab-49d0-93d3-a9bfb304be32
@@ -1151,9 +1192,10 @@
       ramSettleSeconds: 0.400000
       flashSeconds: !<float> 5.000000
       resetLockSeconds: 0.800000
+      flywheelDegPerSecond: !<float> 140.000000
       wrongOrderSeconds: !<float> 2.000000
       liveColor: !<Vec4> {x: 1.000000, y: 0.120000, z: 0.080000, w: 1.000000}
-      trappedColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.050000, w: 1.000000}
+      trappedColor: !<Vec4> {x: 1.000000, y: 0.900000, z: 0.100000, w: 1.000000}
       safeColor: !<Vec4> {x: 0.550000, y: 0.570000, z: 0.600000, w: 1.000000}
       verifiedColor: !<Vec4> {x: 0.250000, y: 1.000000, z: 0.400000, w: 1.000000}
       slotGlowColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 0.550000, w: 1.000000}
@@ -1418,6 +1460,21 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<SceneObject/3979aeab-86f8-4f87-b420-c6d9b054b8c2>
+  PrefabRemaps:
+    []
+  Name: FlywheelDisc
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 1.000000}
+    Rotation: {x: 90.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 18.000000, y: 2.000000, z: 18.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 08b96c9f-7d8c-48d8-a524-9c3608c71b85
 - !<SceneObject/3a794764-c758-4d72-9d89-bf3ed978113f>
   PrefabRemaps:
     []
@@ -1786,6 +1843,7 @@
     - !<own> 9c365920-09f7-486d-a888-f98bda419a05
     - !<own> c4b941ee-967f-4a46-b222-1832e3d2748a
     - !<own> af3084a8-8fa4-44da-b16f-935db25b2b10
+    - !<own> fee3fea2-9670-4281-b416-7c2af0947dfd
   Components:
     []
 - !<RenderMeshVisual/4ba8ba79-fd15-4a9a-8a07-131e9c0764a5>
@@ -2417,6 +2475,8 @@
     - !<own> 721a9c3c-258f-4bfa-b0f1-71f7ded0bcae
     - !<own> 842723f2-4588-4b59-ae53-1a8d99a1fcbe
     - !<own> cb6f14b6-55db-425b-ad37-306950ff0993
+    - !<own> 98aa9da6-f563-412e-b6de-e22a1d8ae414
+    - !<own> 74534049-9ead-4c80-b8ba-7d9ae80aa448
   Components:
     []
 - !<ScriptComponent/6fc9cc0f-2d36-4a25-99c8-43d0fa040540>
@@ -2426,22 +2486,21 @@
   Enabled: true
   ScriptAsset: !<reference> edc21158-a0ec-437e-80ce-727602803993
   ScriptInputsDefault:
-    stopFace: true
-    tryStartFace: true
     buttonDiameterCm: true
     stackVertically: true
     captionSize: true
     stopLabel: true
     resetLabel: true
     tryStartLabel: true
+    captionDim: true
     resetFaceColor: true
     statusColor: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      stopFace: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
-      tryStartFace: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      stopFace: !<reference.SceneObject> ff9db1a8-9c9a-4a50-b4e0-4abac3f36c81
+      tryStartFace: !<reference.SceneObject> 5b1f0d4b-451d-491a-bc86-48d7d7727da0
       buttonDiameterCm: !<float> 8.000000
       buttonSpacingCm: !<float> 18.000000
       stackVertically: true
@@ -2450,15 +2509,16 @@
       resetLabel: RESET
       tryStartLabel: TRY START
       inactiveFaceDim: 0.450000
+      captionDim: 0.750000
       resetFaceColor: !<Vec4> {x: 0.900000, y: 0.960000, z: 0.920000, w: 1.000000}
       statusOffset: !<Vec3> {x: -29.000000, y: 29.500000, z: -37.200001}
-      statusSize: !<float> 100.000000
+      statusSize: !<float> 110.000000
       statusColor: !<Vec4> {x: 1.000000, y: 0.850000, z: 0.800000, w: 1.000000}
       finalMessage: |-
         Zero energy verified
         Training simulation
       finalMessageColor: !<Vec4> {x: 0.900000, y: 1.000000, z: 0.900000, w: 1.000000}
-      finalMessageOffset: !<Vec3> {x: -12.000000, y: 52.000000, z: 0.000000}
+      finalMessageOffset: !<Vec3> {x: -18.000000, y: 52.000000, z: 0.000000}
       finalMessageSize: !<float> 120.000000
   ScriptTypes:
     "":
@@ -2558,6 +2618,21 @@
     []
   Components:
     - !<own> 6fc9cc0f-2d36-4a25-99c8-43d0fa040540
+- !<SceneObject/74534049-9ead-4c80-b8ba-7d9ae80aa448>
+  PrefabRemaps:
+    []
+  Name: DisconnectLabelShield
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 52.000000, y: 150.000000, z: 29.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 14.000000, y: 68.000000, z: 46.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    []
 - !<SceneObject/74d13517-1dbf-42e6-b536-27afc4909c65>
   PrefabRemaps:
     []
@@ -3314,6 +3389,21 @@
     HasSegmentScaleCompensation: false
   Children:
     - !<own> a4de4ce7-f468-4966-8a06-e29eea60c023
+  Components:
+    []
+- !<SceneObject/98aa9da6-f563-412e-b6de-e22a1d8ae414>
+  PrefabRemaps:
+    []
+  Name: LabelAnchor_LineSide
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 40.000000, y: 147.000000, z: 38.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.800000, y: 0.800000, z: 0.800000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
   Components:
     []
 - !<SceneObject/9afa170b-5098-452f-ac66-2f6083a4a853>
@@ -4336,6 +4426,7 @@
   Enabled: true
   ScriptAsset: !<reference> d7bcbc50-fb42-44bc-897b-af6887227210
   ScriptInputsDefault:
+    backingColor: true
     hideWhenBlocked: true
     blockCheckSeconds: true
   ScriptTypesDefault:
@@ -4345,6 +4436,7 @@
       showDistanceCm: !<float> 280.000000
       labelTextSize: !<float> 110.000000
       labelColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.720000, w: 1.000000}
+      backingColor: !<Vec4> {x: 0.050000, y: 0.060000, z: 0.080000, w: 0.550000}
       hideWhenBlocked: true
       blockCheckSeconds: 0.150000
   ScriptTypes:
@@ -4387,7 +4479,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 40.000000, y: 155.000000, z: 24.000000}
+    Position: {x: 40.000000, y: 147.000000, z: 38.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -4945,6 +5037,21 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<SceneObject/efcc1155-98e7-428c-b021-419e176f9840>
+  PrefabRemaps:
+    []
+  Name: FlywheelSpoke
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 2.400000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 3.000000, y: 17.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 093e9a3e-b1ba-4e8b-b6fd-62701aa140c4
 - !<SceneObject/f0394c5d-4c44-4c65-a77c-e1c7e05ca905>
   PrefabRemaps:
     []
@@ -5277,6 +5384,22 @@
     []
   Components:
     - !<own> 7f275d31-3d67-4271-89cc-101ca3d82cfb
+- !<SceneObject/fee3fea2-9670-4281-b416-7c2af0947dfd>
+  PrefabRemaps:
+    []
+  Name: Flywheel
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -76.000000, y: 30.000000, z: -22.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 3979aeab-86f8-4f87-b420-c6d9b054b8c2
+    - !<own> efcc1155-98e7-428c-b021-419e176f9840
+  Components:
+    []
 - !<RenderMeshVisual/fef3981f-41e4-431a-8904-139b1ffea2e0>
   PrefabRemaps:
     []

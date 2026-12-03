@@ -1,13 +1,15 @@
 /**
  * ZeroStateControlUI — the press control box face: big STOP (later RESET) and Try start buttons (UIKit Button),
- * a short status line above the box and the final "Zero energy verified" message. Passive view.
+ * the "Still live" status line (left of the box, over the ram, between the ram and the crown beam) and the final
+ * "Zero energy verified" message (above and left of the box, above the crown). Passive view.
  * Emits: onStop (also fired by the RESET face), onTryStart.
  * Exposes: setStopActive, setTryStartActive, setResetMode, showStatus/hideStatus, showFinalMessage/hideFinalMessage.
  * Must not: hold training state or decide outcomes; ZeroStateMain owns that.
  * Attach to an authored SceneObject on the control box front face (local +Z points at the user).
  * Buttons use the Ghost style (no dark fill): the bright face colour comes from the authored discs
  * behind them (StopRing red, TryStartRing light), because dark fills vanish on the additive display.
- * Each button is centred on its disc; an inactive button gets a dim (mid-grey, not black) disc face and a dim caption.
+ * Each button is centred on its disc; an inactive button gets a dim (not black) disc face, while its caption only
+ * dims slightly (captionDim) so it stays readable.
  */
 import Event from "InteractionKit.lspkg/Utils/Event"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
@@ -68,9 +70,14 @@ export class ZeroStateControlUI extends BaseScriptComponent {
   tryStartLabel: string = "TRY START"
 
   @input
-  @hint("Brightness of an inactive button face and caption (0-1 of the normal colour; keep it visible on the additive display)")
+  @hint("Brightness of an inactive button face (0-1 of the normal colour; keep it visible on the additive display)")
   @widget(new SliderWidget(0.05, 1, 0.05))
   inactiveFaceDim: number = 0.45
+
+  @input
+  @hint("Brightness of an inactive button caption (0-1 of the normal colour; higher than the face so it stays readable)")
+  @widget(new SliderWidget(0.05, 1, 0.05))
+  captionDim: number = 0.75
 
   @input("vec4", "{0.9, 0.96, 0.92, 1.0}")
   @hint("Face colour of the RESET button (light: the display is additive)")
@@ -79,12 +86,12 @@ export class ZeroStateControlUI extends BaseScriptComponent {
 
   @input
   @hint("Status line position relative to this object, in cm (over the ram, left of the control box, between the ram and the crown)")
-  statusOffset: vec3 = new vec3(-29, 27, -37)
+  statusOffset: vec3 = new vec3(-29, 29.5, -37.2)
 
   @input
   @hint("Text size of the status line (font size)")
   @widget(new SliderWidget(30, 160, 2))
-  statusSize: number = 80
+  statusSize: number = 110
 
   @input("vec4", "{1.0, 0.85, 0.8, 1.0}")
   @hint("Colour of the status line (keep it light)")
@@ -102,7 +109,7 @@ export class ZeroStateControlUI extends BaseScriptComponent {
 
   @input
   @hint("Final message position relative to this object, in cm (above and left of the control box, in clear air above the crown)")
-  finalMessageOffset: vec3 = new vec3(-12, 52, 0)
+  finalMessageOffset: vec3 = new vec3(-18, 52, 0)
 
   @input
   @hint("Text size of the final message (font size)")
@@ -147,10 +154,9 @@ export class ZeroStateControlUI extends BaseScriptComponent {
     this.stopButton = this.makeButton(root, "StopButton", stopPos, () => this.onStop.invoke())
     this.tryStartButton = this.makeButton(root, "TryStartButton", tryPos, () => this.onTryStart.invoke())
     const caption = new vec3(0, this.buttonDiameterCm / 2 + 2.6, 0.2)
-    const captionColor = CAPTION_COLOR
-    this.stopCaption = this.makeText(root, "StopCaption", this.stopLabel, stopPos.add(caption), this.captionSize, captionColor)
+    this.stopCaption = this.makeText(root, "StopCaption", this.stopLabel, stopPos.add(caption), this.captionSize, CAPTION_COLOR)
       .getComponent("Component.Text") as Text
-    this.tryCaption = this.makeText(root, "TryStartCaption", this.tryStartLabel, tryPos.add(caption), this.captionSize, captionColor)
+    this.tryCaption = this.makeText(root, "TryStartCaption", this.tryStartLabel, tryPos.add(caption), this.captionSize, CAPTION_COLOR)
       .getComponent("Component.Text") as Text
     this.statusObject = this.makeText(root, "StatusLine", "", this.statusOffset, this.statusSize, this.statusColor)
     this.statusText = this.statusObject.getComponent("Component.Text") as Text
@@ -212,18 +218,18 @@ export class ZeroStateControlUI extends BaseScriptComponent {
     if (face.material) face.material.mainPass.baseColor = color
   }
 
-  private dim(c: vec4): vec4 {
-    const k = this.inactiveFaceDim
+  private dim(c: vec4, k: number): vec4 {
     return new vec4(c.x * k, c.y * k, c.z * k, c.w)
   }
 
   private applyFaces(): void {
     const stopColor = this.resetMode ? this.resetFaceColor : this.stopFaceLook.base
-    this.tint(this.stopFaceLook, this.stopActive ? stopColor : this.dim(stopColor))
-    this.tint(this.tryFaceLook, this.tryActive ? this.tryFaceLook.base : this.dim(this.tryFaceLook.base))
+    const face = this.inactiveFaceDim
+    this.tint(this.stopFaceLook, this.stopActive ? stopColor : this.dim(stopColor, face))
+    this.tint(this.tryFaceLook, this.tryActive ? this.tryFaceLook.base : this.dim(this.tryFaceLook.base, face))
     this.stopCaption.text = this.resetMode ? this.resetLabel : this.stopLabel
-    this.stopCaption.textFill.color = this.stopActive ? CAPTION_COLOR : this.dim(CAPTION_COLOR)
-    this.tryCaption.textFill.color = this.tryActive ? CAPTION_COLOR : this.dim(CAPTION_COLOR)
+    this.stopCaption.textFill.color = this.stopActive ? CAPTION_COLOR : this.dim(CAPTION_COLOR, this.captionDim)
+    this.tryCaption.textFill.color = this.tryActive ? CAPTION_COLOR : this.dim(CAPTION_COLOR, this.captionDim)
   }
 
   setStopActive(active: boolean): void {
@@ -245,10 +251,6 @@ export class ZeroStateControlUI extends BaseScriptComponent {
     this.build()
     this.resetMode = reset
     this.applyFaces()
-  }
-
-  isResetMode(): boolean {
-    return this.resetMode
   }
 
   getTopCaption(): string {

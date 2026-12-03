@@ -2,10 +2,13 @@
  * ZeroStateMain — orchestrates the lockout/tagout trainer on the authored hydraulic press.
  * Owns: wiring between ZeroStateState (logic), the authored machine parts, ZeroStateControlUI,
  * ZeroStateLabelsUI and ZeroStateAudioController; energy-line colours, wrong-order feedback,
- * short part animations (lever, handle, knob, block return, ram settle), the all-green success look,
- * RESET, and placement of the press 2.0 m in front of the user at start.
- * Inputs: machineRoot (the authored ZeroStateMachine), optional typed UI/audio handles
+ * short part animations (lever, handle, knob, block return, ram settle, flywheel spin while running),
+ * the all-green success look, RESET, and placement of the press 2.0 m in front of the user at start.
+ * Power line: only the LOAD side (disconnect -> motor) goes safe when the disconnect is locked; the LINE side
+ * (wall feed -> disconnect) stays live (red) because it is upstream of the lock.
+ * Inputs: machineRoot (the authored ZeroStateMachine), camera, optional typed UI/audio handles
  * (discovered under machineRoot when not wired).
+ * Test access: Assets/Tests/ZeroStateProbe reads this class for the LEAF scenarios; no test hooks live here.
  * Must not: author UI text itself (UI modules do) or rebuild the authored machine.
  */
 import {Interactable} from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
@@ -22,11 +25,14 @@ type SlotMarker = {t: Transform; base: vec3}
 
 const LABEL_TEXT: Record<EnergySource, string> = {
   power: "480 V live",
-  pressure: "2400 psi live",
+  pressure: "2,400 psi live",
   gravity: "450 kg suspended",
 }
-const PRESSURE_TRAPPED_TEXT = "2400 psi trapped"
+const PRESSURE_TRAPPED_TEXT = "2,400 psi trapped"
 const BLEED_TOO_EARLY_TEXT = "Close valve first"
+const LINE_SIDE_TEXT = "Line side live"
+/** Label key of the line-side reminder next to the disconnect (not an energy source of the flow). */
+export const LINE_SIDE_LABEL = "lineSide"
 
 /** Body materials that turn green once zero energy is verified (lines, locks, tags and the safety block keep their own). */
 const BODY_MATERIALS = ["ZS_Body", "ZS_Steel", "ZS_DarkMetal", "ZS_Yellow"]
@@ -42,6 +48,11 @@ const LABEL_OCCLUDERS = [
   "BlockMesh",
   "WallFeedBox",
 ]
+/**
+ * Invisible box over the disconnect and its feed: from the right side the far "450 kg suspended" label would sit
+ * right above the disconnect, so it hides there (it only applies to the gravity label).
+ */
+const GRAVITY_LABEL_SHIELD = "DisconnectLabelShield"
 /** Subtrees that are not machine body: energy lines, locks, slot marker, control discs and UI. */
 const NOT_BODY = [
   PART.powerLine,
@@ -64,6 +75,11 @@ export class ZeroStateMain extends BaseScriptComponent {
   @input
   @hint("Root of the authored hydraulic press (ZeroStateMachine)")
   machineRoot: SceneObject
+
+  @input
+  @hint("The user's camera (labels face it, the press is placed in front of it). The first Camera in the scene is used when empty")
+  @allowUndefined
+  camera: SceneObject
 
   @input
   @hint("Control box UI (STOP / Try start). Found under the machine when left empty")
@@ -131,6 +147,11 @@ export class ZeroStateMain extends BaseScriptComponent {
   resetLockSeconds: number = 0.8
 
   @input
+  @hint("Flywheel speed on the hydraulic unit while the press runs, in degrees per second")
+  @widget(new SliderWidget(0, 720, 10))
+  flywheelDegPerSecond: number = 140
+
+  @input
   @hint("Seconds of wrong-order feedback (bleed before the ball valve)")
   @widget(new SliderWidget(0.5, 5, 0.1))
   wrongOrderSeconds: number = 2
@@ -140,10 +161,10 @@ export class ZeroStateMain extends BaseScriptComponent {
   @widget(new ColorWidget())
   liveColor: vec4 = new vec4(1.0, 0.12, 0.08, 1.0)
 
-  @input("vec4", "{1.0, 0.62, 0.05, 1.0}")
-  @hint("Line colour: pressure isolated but still trapped")
+  @input("vec4", "{1.0, 0.9, 0.1, 1.0}")
+  @hint("Line colour: pressure isolated but still trapped (clear yellow, unlike the orange safety block)")
   @widget(new ColorWidget())
-  trappedColor: vec4 = new vec4(1.0, 0.62, 0.05, 1.0)
+  trappedColor: vec4 = new vec4(1.0, 0.9, 0.1, 1.0)
 
   @input("vec4", "{0.55, 0.57, 0.6, 1.0}")
   @hint("Line colour: source at zero energy")
@@ -171,6 +192,11 @@ export class ZeroStateMain extends BaseScriptComponent {
   private state = new ZeroStateState()
   private lineGroups: Record<EnergySource, SceneObject> = {} as any
   private lineMats: Record<EnergySource, Material | null> = {} as any
+  /** Own material copy for the power line side (wall feed -> disconnect), which stays live after the lock. */
+  private lineSideMat: Material | null = null
+  private flywheel: SceneObject
+  private flywheelRest: quat
+  private flywheelAngle = 0
   private bodyMats: TintedMaterial[] = []
   private gravityArrows: SceneObject[] = []
 
@@ -238,6 +264,17 @@ export class ZeroStateMain extends BaseScriptComponent {
       this.lineGroups[s] = requireChild(root, name)
       this.lineMats[s] = firstMaterial(this.lineGroups[s])
     }
+    // The power colour follows the load side; the line side gets its own copy of the material.
+    this.lineMats.power = firstMaterial(requireChild(root, PART.powerLoadCable))
+    if (this.lineMats.power) {
+      this.lineSideMat = this.lineMats.power.clone()
+      for (const name of PART.powerLineSide) {
+        const rmv = requireChild(root, name).getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+        if (rmv) rmv.mainMaterial = this.lineSideMat
+      }
+    }
+    this.flywheel = requireChild(root, PART.flywheel)
+    this.flywheelRest = this.flywheel.getTransform().getLocalRotation()
     const gl = this.lineGroups.gravity
     for (let i = 0; i < gl.getChildrenCount(); i++) {
       const c = gl.getChild(i)
@@ -288,13 +325,15 @@ export class ZeroStateMain extends BaseScriptComponent {
     this.controlUI.onStop.add(() => this.onStopPressed())
     this.controlUI.onTryStart.add(() => this.onTryStartPressed())
 
-    this.cameraObject = this.findCamera()
+    this.cameraObject = this.camera ?? this.findCamera()
     if (this.labelsUI) {
       if (this.cameraObject) this.labelsUI.setCamera(this.cameraObject)
       this.labelsUI.registerLabel("power", requireChild(root, PART.labelPower), LABEL_TEXT.power)
       this.labelsUI.registerLabel("pressure", requireChild(root, PART.labelPressure), LABEL_TEXT.pressure)
       this.labelsUI.registerLabel("gravity", requireChild(root, PART.labelGravity), LABEL_TEXT.gravity)
+      this.labelsUI.registerLabel(LINE_SIDE_LABEL, requireChild(root, PART.labelLineSide), LINE_SIDE_TEXT)
       for (const name of LABEL_OCCLUDERS) this.labelsUI.addOccluder(requireChild(root, name))
+      this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
     }
     if (this.autoPlace) this.placeInFrontOfUser()
     this.ready = true
@@ -302,7 +341,7 @@ export class ZeroStateMain extends BaseScriptComponent {
     print("[ZeroState] ready: press running, pinch STOP to begin.")
   }
 
-  // ---------- public API (used by LEAF scenarios and future controllers) ----------
+  // ---------- public API ----------
 
   /** Restore the running machine: all energy live, locks hidden, block on its bracket, ram up, colours restored. */
   resetSimulation(): void {
@@ -323,6 +362,8 @@ export class ZeroStateMain extends BaseScriptComponent {
     this.block.getTransform().setLocalPosition(this.blockHome)
     this.block.getTransform().setLocalRotation(this.blockHomeRot)
     this.blockSnapped = false
+    this.flywheelAngle = 0
+    this.flywheel.getTransform().setLocalRotation(this.flywheelRest)
     this.setSlotGlow(false)
     this.setBodyGreen(false)
     this.controlUI.hideFinalMessage()
@@ -337,124 +378,26 @@ export class ZeroStateMain extends BaseScriptComponent {
     this.refresh()
   }
 
-  getPhase(): string {
-    return this.state.getPhase()
-  }
-  getSourceState(source: EnergySource): string {
-    return this.state.getSource(source)
-  }
-  getLineColor(source: EnergySource): LineColor {
-    return this.state.lineColor(source)
-  }
-  /** Rendered line colour (material baseColor), for checks against the logical colour. */
-  getLineMaterialColor(source: EnergySource): vec4 | null {
-    const m = this.lineMats[source]
-    return m ? m.mainPass.baseColor : null
-  }
-  isLineVisible(source: EnergySource): boolean {
-    return this.lineGroups[source].enabled
-  }
-  isLockVisible(source: "power" | "pressure"): boolean {
-    return source === "power" ? this.disconnectLock.enabled : this.ballValveLock.enabled
-  }
-  isMotorHumPlaying(): boolean {
-    return !!this.audio && this.audio.isPlaying("hum")
-  }
-  isAlarmPlaying(): boolean {
-    return !!this.audio && this.audio.isPlaying("alarm")
-  }
-  /** Times the short wrong-order buzz has started since the Lens began. */
-  getBuzzCount(): number {
-    return this.audio ? this.audio.getStartCount("buzz") : 0
-  }
-  isFlashing(): boolean {
-    return this.time < this.flashUntil
-  }
-  /** True while a line flashes for any reason (early Try start, or bleed before the ball valve). */
-  isLineFlashing(source: EnergySource): boolean {
-    return (this.isFlashing() && this.lastFlashed.indexOf(source) >= 0) || (source === "pressure" && this.isWrongOrderWarning())
-  }
-  isWrongOrderWarning(): boolean {
-    return this.time < this.bleedWarnUntil
-  }
-  getLastFlashedSources(): string[] {
-    return this.lastFlashed.slice()
-  }
-  getStatusLine(): string {
-    return this.controlUI.getStatus()
-  }
-  getLabelText(source: EnergySource): string {
-    return this.labelsUI ? this.labelsUI.getLabelText(source) : ""
-  }
-  getTopButtonCaption(): string {
-    return this.controlUI.getTopCaption()
-  }
-  isTopButtonActive(): boolean {
-    return this.controlUI.isTopButtonActive()
-  }
-  isTryStartActive(): boolean {
-    return this.controlUI.isTryStartActive()
-  }
-  /** True while the top button ignores pinches right after RESET. */
-  isTopButtonLocked(): boolean {
+  // ---------- timed states ----------
+
+  private isTopButtonLocked(): boolean {
     return this.time < this.topLockedUntil
   }
-  isBlockSnapped(): boolean {
-    return this.blockSnapped
+  private isFlashing(): boolean {
+    return this.time < this.flashUntil
   }
-  isBlockOnBracket(): boolean {
-    return this.block.getTransform().getLocalPosition().distance(this.blockHome) < 0.5
+  private isWrongOrderWarning(): boolean {
+    return this.time < this.bleedWarnUntil
   }
-  isSlotGlowing(): boolean {
-    return this.slotGlowing
-  }
-  areRamArrowsVisible(): boolean {
-    return this.gravityArrows.some((a) => a.enabled) && this.lineGroups.gravity.enabled
+  /** True while a line flashes for any reason (early Try start, or bleed before the ball valve). */
+  private isLineFlashing(source: EnergySource): boolean {
+    return (this.isFlashing() && this.lastFlashed.indexOf(source) >= 0) || (source === "pressure" && this.isWrongOrderWarning())
   }
   /** Vertical gap between the ram's underside and the top of the safety block, in cm (0 = resting on it). */
-  getRamGapCm(): number {
+  private getRamGapCm(): number {
     const ramBottom = this.ram.getTransform().getWorldPosition().y - this.ramHalfHeight
     const blockTop = this.block.getTransform().getWorldPosition().y + this.blockHalfHeight
     return ramBottom - blockTop
-  }
-  isMachineGreen(): boolean {
-    if (this.bodyMats.length === 0) return false
-    return this.bodyMats.every((m) => isGreen(m.material.mainPass.baseColor))
-  }
-  isSlotOutlineGreen(): boolean {
-    return !!this.slotMat && isGreen(this.slotMat.mainPass.baseColor)
-  }
-  isSafetyBlockGreen(): boolean {
-    const m = firstMaterial(this.block)
-    return !!m && isGreen(m.mainPass.baseColor)
-  }
-  getBodyMaterialCount(): number {
-    return this.bodyMats.length
-  }
-  isFinalMessageVisible(): boolean {
-    return this.controlUI.isFinalMessageVisible()
-  }
-  getBlockWorldPosition(): vec3 {
-    return this.block.getTransform().getWorldPosition()
-  }
-  getSlotWorldPosition(): vec3 {
-    return this.blockSlot.getTransform().getWorldPosition()
-  }
-  /** Where the block was when it was last released (before any slide back), or null. */
-  getLastReleasePosition(): vec3 | null {
-    return this.lastReleasePos
-  }
-
-  /**
-   * Automation hook (LEAF): put the safety block at a world position and apply the normal release rule
-   * (snaps within snapDistanceCm horizontally / snapHeightToleranceCm vertically of the slot, otherwise
-   * slides back to its bracket).
-   */
-  dropBlockAt(worldPos: vec3): void {
-    if (this.blockSnapped || this.state.getPhase() !== "stopped") return
-    this.cancelTweens("block")
-    this.block.getTransform().setWorldPosition(worldPos)
-    this.onBlockReleased()
   }
 
   // ---------- interactions ----------
@@ -519,6 +462,7 @@ export class ZeroStateMain extends BaseScriptComponent {
     this.setSlotGlow(true)
   }
 
+  /** Release rule: snaps within snapDistanceCm horizontally / snapHeightToleranceCm vertically, else slides back. */
   private onBlockReleased(): void {
     this.setSlotGlow(false)
     if (this.blockSnapped) return
@@ -574,6 +518,8 @@ export class ZeroStateMain extends BaseScriptComponent {
       this.lineGroups[s].enabled = color !== "hidden"
       this.applyLineColor(s, color, 1)
     }
+    // Upstream of the lock the feed is always live, also in the final green state.
+    this.applyLineSide(1)
     const arrows = phase === "stopped" && this.state.getSource("gravity") !== "safe"
     for (const a of this.gravityArrows) a.enabled = arrows
     const stopped = phase === "stopped"
@@ -585,6 +531,8 @@ export class ZeroStateMain extends BaseScriptComponent {
     if (this.labelsUI) {
       // Labels belong to the lockout task: shown after STOP while that energy remains.
       for (const s of ENERGY_SOURCES) this.labelsUI.setEnergyPresent(s, stopped && this.state.getSource(s) !== "safe")
+      // Once the disconnect is locked: a reminder that its line side is still live (until RESET).
+      this.labelsUI.setEnergyPresent(LINE_SIDE_LABEL, phase !== "running" && this.state.getSource("power") === "safe")
       this.labelsUI.setLabelText("pressure", this.pressureLabelText())
     }
   }
@@ -602,6 +550,11 @@ export class ZeroStateMain extends BaseScriptComponent {
     else if (color === "amber") c = this.trappedColor
     else if (color === "green") c = this.verifiedColor
     m.mainPass.baseColor = new vec4(c.x * intensity, c.y * intensity, c.z * intensity, 1)
+  }
+
+  private applyLineSide(intensity: number): void {
+    const c = this.liveColor
+    if (this.lineSideMat) this.lineSideMat.mainPass.baseColor = new vec4(c.x * intensity, c.y * intensity, c.z * intensity, 1)
   }
 
   private clearFlash(): void {
@@ -665,16 +618,25 @@ export class ZeroStateMain extends BaseScriptComponent {
       this.bleedWarnUntil = -1
       if (this.labelsUI) this.labelsUI.setLabelText("pressure", this.pressureLabelText())
     }
+    if (this.state.getPhase() === "running") {
+      // The press visibly runs: the flywheel on the hydraulic unit turns until STOP.
+      this.flywheelAngle = (this.flywheelAngle + this.flywheelDegPerSecond * dt) % 360
+      const spin = quat.angleAxis(this.flywheelAngle * (Math.PI / 180), vec3.forward())
+      this.flywheel.getTransform().setLocalRotation(this.flywheelRest.multiply(spin))
+    }
     if (this.state.getPhase() !== "stopped") return
+    const pulse = 0.65 + 0.35 * Math.sin(this.time * 4.0)
+    const flash = Math.floor(this.time * 8) % 2 === 0 ? 1.0 : 0.15
+    this.applyLineSide(this.state.getSource("power") === "live" && this.isLineFlashing("power") ? flash : pulse)
     for (const s of ENERGY_SOURCES) {
       const color = this.state.lineColor(s)
       if (color !== "red" && color !== "amber") continue
       if (this.isLineFlashing(s)) {
         // Early Try start or wrong order: the line flashes red, fast.
-        this.applyLineColor(s, "red", Math.floor(this.time * 8) % 2 === 0 ? 1.0 : 0.15)
+        this.applyLineColor(s, "red", flash)
         continue
       }
-      this.applyLineColor(s, color, 0.65 + 0.35 * Math.sin(this.time * 4.0)) // slow pulse while energy remains
+      this.applyLineColor(s, color, pulse) // slow pulse while energy remains
     }
   }
 
@@ -772,8 +734,4 @@ export class ZeroStateMain extends BaseScriptComponent {
     }
     return undefined
   }
-}
-
-function isGreen(c: vec4): boolean {
-  return c.y > 0.5 && c.y > c.x * 1.5 && c.y > c.z * 1.3
 }

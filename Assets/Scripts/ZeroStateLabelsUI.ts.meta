@@ -29,6 +29,7 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    backingColor: false
     blockCheckSeconds: false
     hideWhenBlocked: false
     labelColor: false
@@ -46,6 +47,7 @@
     - showDistanceCm: !<float> 120.000000
       labelTextSize: !<float> 80.000000
       labelColor: !<Vec4> {x: 1.000000, y: 0.550000, z: 0.450000, w: 1.000000}
+      backingColor: !<Vec4> {x: 0.050000, y: 0.060000, z: 0.080000, w: 0.550000}
       hideWhenBlocked: true
       blockCheckSeconds: 0.150000
   ScriptTypes:
@@ -58,6 +60,7 @@
     - '// @input float showDistanceCm = 280 {"hint":"Labels appear when the user is within this horizontal distance of the part, in cm", "widget":"slider", "min":50, "max":400, "step":5}'
     - '// @input float labelTextSize = 110 {"hint":"Text size of each label (font size)", "widget":"slider", "min":30, "max":160, "step":2}'
     - '// @input vec4 labelColor = "{1.0, 0.8, 0.72, 1.0}" {"hint":"Label colour (keep it light: black renders transparent on Specs)", "widget":"color"}'
+    - '// @input vec4 backingColor = "{0.05, 0.06, 0.08, 0.55}" {"hint":"Soft backing plate behind each label (dark and semi-transparent; on the additive display it simply fades out)", "widget":"color"}'
     - '// @input bool hideWhenBlocked = true {"hint":"Hide a label while a registered solid part is between the user and the label"}'
     - '// @input float blockCheckSeconds = 0.15 {"hint":"Seconds between line-of-sight checks", "widget":"slider", "min":0.05, "max":1, "step":0.05}'
     - '// @ui {"widget":"group_end"}'

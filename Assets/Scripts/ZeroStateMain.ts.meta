@@ -32,10 +32,12 @@
     audio: false
     autoPlace: false
     blockReturnSeconds: false
+    camera: false
     controlUI: false
     debugColliders: false
     eyeHeightCm: false
     flashSeconds: false
+    flywheelDegPerSecond: false
     labelsUI: false
     liveColor: false
     machineRoot: false
@@ -59,6 +61,7 @@
     []
   DefaultScriptInputs:
     - machineRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       controlUI: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
       labelsUI: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
       audio: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
@@ -71,6 +74,7 @@
       ramSettleSeconds: 0.400000
       flashSeconds: !<float> 2.000000
       resetLockSeconds: 0.800000
+      flywheelDegPerSecond: !<float> 140.000000
       wrongOrderSeconds: !<float> 2.000000
       liveColor: !<Vec4> {x: 1.000000, y: 0.120000, z: 0.080000, w: 1.000000}
       trappedColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.050000, w: 1.000000}
@@ -86,6 +90,7 @@
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"group_start", "label":"References"}'
     - '// @input SceneObject machineRoot {"hint":"Root of the authored hydraulic press (ZeroStateMachine)"}'
+    - "// @input SceneObject camera {\"hint\":\"The user's camera (labels face it, the press is placed in front of it). The first Camera in the scene is used when empty\"}"
     - '// @input AssignableType_1 controlUI {"hint":"Control box UI (STOP / Try start). Found under the machine when left empty"}'
     - '// @input AssignableType_2 labelsUI {"hint":"Proximity labels UI. Found under the machine when left empty"}'
     - '// @input AssignableType_3 audio {"hint":"Audio cue controller. Found under the machine when left empty"}'
@@ -104,9 +109,10 @@
     - '// @input float ramSettleSeconds = 0.4 {"hint":"Seconds the ram takes to settle onto the snapped block", "widget":"slider", "min":0.1, "max":2, "step":0.05}'
     - '// @input float flashSeconds = 5 {"hint":"Seconds the live lines flash after an early Try start (a successful action ends it sooner)", "widget":"slider", "min":0.5, "max":10, "step":0.1}'
     - '// @input float resetLockSeconds = 0.8 {"hint":"Seconds the top button ignores pinches (and shows dim) after RESET, so a double pinch cannot press STOP", "widget":"slider", "min":0, "max":3, "step":0.1}'
+    - '// @input float flywheelDegPerSecond = 140 {"hint":"Flywheel speed on the hydraulic unit while the press runs, in degrees per second", "widget":"slider", "min":0, "max":720, "step":10}'
     - '// @input float wrongOrderSeconds = 2 {"hint":"Seconds of wrong-order feedback (bleed before the ball valve)", "widget":"slider", "min":0.5, "max":5, "step":0.1}'
     - '// @input vec4 liveColor = "{1.0, 0.12, 0.08, 1.0}" {"hint":"Line colour: energy live", "widget":"color"}'
-    - '// @input vec4 trappedColor = "{1.0, 0.62, 0.05, 1.0}" {"hint":"Line colour: pressure isolated but still trapped", "widget":"color"}'
+    - '// @input vec4 trappedColor = "{1.0, 0.9, 0.1, 1.0}" {"hint":"Line colour: pressure isolated but still trapped (clear yellow, unlike the orange safety block)", "widget":"color"}'
     - '// @input vec4 safeColor = "{0.55, 0.57, 0.6, 1.0}" {"hint":"Line colour: source at zero energy", "widget":"color"}'
     - '// @input vec4 verifiedColor = "{0.25, 1.0, 0.4, 1.0}" {"hint":"Machine colour after zero energy is verified", "widget":"color"}'
     - '// @input vec4 slotGlowColor = "{1.0, 1.0, 0.55, 1.0}" {"hint":"Slot outline colour while the safety block is held", "widget":"color"}'

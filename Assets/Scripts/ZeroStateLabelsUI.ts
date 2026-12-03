@@ -4,12 +4,15 @@
  * part (registered occluder box: disconnect, control box, valve body, block ...) blocks the straight line from the
  * user to it, so a far label never shows through a nearer part. The open frame is not an occluder.
  * Labels turn (yaw only) to face the user so they stay readable while walking around the press.
+ * Each label has a soft, semi-transparent dark backing so it reads cleanly over light machine parts.
  * Exposes: registerLabel, addOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
  * Attach to an authored SceneObject; label anchors are authored empties next to each part.
  */
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
 
 type LabelEntry = {root: SceneObject; text: Text; anchor: SceneObject; energyPresent: boolean; blocked: boolean}
+/** onlyFor: label keys this occluder hides (null = every label). */
+type Occluder = {t: Transform; onlyFor: string[] | null}
 
 @component
 export class ZeroStateLabelsUI extends BaseScriptComponent {
@@ -31,6 +34,11 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   @widget(new ColorWidget())
   labelColor: vec4 = new vec4(1.0, 0.8, 0.72, 1.0)
 
+  @input("vec4", "{0.05, 0.06, 0.08, 0.55}")
+  @hint("Soft backing plate behind each label (dark and semi-transparent; on the additive display it simply fades out)")
+  @widget(new ColorWidget())
+  backingColor: vec4 = new vec4(0.05, 0.06, 0.08, 0.55)
+
   @input
   @hint("Hide a label while a registered solid part is between the user and the label")
   hideWhenBlocked: boolean = true
@@ -43,7 +51,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
 
   private labels: Record<string, LabelEntry> = {}
   private cameraTransform: Transform | null = null
-  private occluders: Transform[] = []
+  private occluders: Occluder[] = []
   private sinceCheck = 0
 
   onAwake(): void {
@@ -63,6 +71,10 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     text.horizontalAlignment = HorizontalAlignment.Center
     text.verticalAlignment = VerticalAlignment.Center
     text.textFill.color = this.labelColor
+    text.backgroundSettings.enabled = true
+    text.backgroundSettings.fill.color = this.backingColor
+    text.backgroundSettings.margins = Rect.create(1.2, 1.2, 0.6, 0.6)
+    text.backgroundSettings.cornerRadius = 0.8
     root.enabled = false
     this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false}
   }
@@ -87,17 +99,21 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     return l ? l.text.text : ""
   }
 
-  /** A solid part whose mesh is a unit primitive scaled to size (box, or a cylinder treated as its box). */
-  addOccluder(mesh: SceneObject): void {
-    this.occluders.push(mesh.getTransform())
+  /**
+   * A solid part whose mesh is a unit primitive scaled to size (box, or a cylinder treated as its box).
+   * onlyFor limits it to some labels (e.g. an invisible box over a part that only one far label must not sit on).
+   */
+  addOccluder(mesh: SceneObject, onlyFor: string[] | null = null): void {
+    this.occluders.push({t: mesh.getTransform(), onlyFor})
   }
 
   /** True when the segment from the user to the label passes through an occluder, away from both ends. */
-  private isBlocked(cam: vec3, target: vec3): boolean {
+  private isBlocked(key: string, cam: vec3, target: vec3): boolean {
     const length = cam.distance(target)
     if (length < 1) return false
-    for (const t of this.occluders) {
-      const inv = t.getInvertedWorldTransform()
+    for (const o of this.occluders) {
+      if (o.onlyFor && o.onlyFor.indexOf(key) < 0) continue
+      const inv = o.t.getInvertedWorldTransform()
       const a = inv.multiplyPoint(cam)
       const b = inv.multiplyPoint(target)
       const enter = segmentEntersUnitBox(a, b)
@@ -111,7 +127,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   private checkLineOfSight(cam: vec3): void {
     for (const key in this.labels) {
       const l = this.labels[key]
-      l.blocked = this.isBlocked(cam, l.anchor.getTransform().getWorldPosition())
+      l.blocked = this.isBlocked(key, cam, l.anchor.getTransform().getWorldPosition())
     }
   }
 
