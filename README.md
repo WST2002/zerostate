@@ -14,41 +14,65 @@ New maintenance technicians and ITI students mostly practise on unplugged classr
 
 ZeroState puts a hydraulic press in front of you at real size and shows its hidden energy on the machine itself.
 
-1. **Pinch STOP.** The motor goes quiet, but three red lines keep pulsing: the 480 V power cable, the 2,400 psi pressure hose and the 450 kg ram on top.
+1. **Pinch STOP.** The flywheel stops and the motor goes quiet, but three red lines keep pulsing: the 480 V power cable, the 2,400 psi pressure hose and the 450 kg ram on top. A short label on each part names the energy.
 2. **Walk around the machine** and make each source safe, like on a real job:
-   - **Power:** pinch the disconnect. The lever drops, and a padlock and tag appear. The line turns grey.
-   - **Pressure:** close the ball valve. The line turns **amber**, because the pressure is still trapped. Only the bleed valve brings it to grey.
-   - **Gravity:** grab the steel safety block and place it under the ram. It snaps into place and the arrows go grey.
-3. **Try start to verify.** If any line is still live, the alarm sounds and that line flashes red. With all three safe, nothing moves and the whole machine turns green: *Zero energy verified · Training simulation.*
+   - **Power:** pinch the disconnect. The lever drops, and a padlock and tag appear. The cable from the disconnect to the motor turns grey. The wall feed stays red with a *Line side live* label, because the lock only isolates what is downstream of it.
+   - **Pressure:** close the ball valve. The line turns **yellow**, because the pressure is still trapped. Only the bleed valve brings it to grey. Bleed first, and the valve refuses with *Close valve first*.
+   - **Gravity:** grab the orange safety block and place it under the ram. It snaps into place within 15 cm of its slot, the ram settles onto it (gap under 0.5 cm, checked by LEAF) and the arrows go grey.
+3. **Try start to verify.** If any source is still live, the alarm sounds, that line flashes red and a short line says what is still live. With all three safe, nothing moves and the machine turns green: *Zero energy verified · Training simulation.* Pinch **RESET** to train again.
 
 Your hands stay free to pinch and grab the parts themselves, and the danger is shown exactly where you will put your hands. That is why it is built for glasses and not for a phone.
 
-| Running | Disconnect locked | Pressure trapped | Zero energy verified |
-|---|---|---|---|
-| ![](devpost/screenshots/01-start-view-running.png) | ![](devpost/screenshots/03-right-side-disconnect-locked.png) | ![](devpost/screenshots/04-back-left-valves.png) | ![](devpost/screenshots/05-final-zero-energy-verified.png) |
+| Running | Disconnect locked | Pressure trapped |
+|---|---|---|
+| ![Press running, flywheel turning](devpost/screenshots/01-start-view-running.png) | ![Disconnect locked: load side grey, line side still live](devpost/screenshots/03-right-side-disconnect-locked.png) | ![Ball valve closed: pressure trapped (yellow)](devpost/screenshots/04-back-left-valves.png) |
+
+| Bleed before the valve | Try start too early | Zero energy verified |
+|---|---|---|
+| ![Wrong order: Close valve first](devpost/screenshots/06-wrong-order.png) | ![Still live: the sources not yet safe](devpost/screenshots/07-still-live.png) | ![The whole machine green, block under the ram](devpost/screenshots/05-final-zero-energy-verified.png) |
 
 ## Who it is for
 
 New maintenance technicians, ITI and vocational students, and the trainers who teach them lockout/tagout.
 
+## On a real machine
+
+The energy lines, labels, locks and the safety-block slot are a separate layer from the press body. The press in this Lens is a stand-in so that anyone can try the flow anywhere. The next step is to line that layer up once over a real press in a workshop, so the trainee sees the hidden energy on the actual disconnect, valve and ram they will lock out.
+
 ## How it was planned and built
 
 - **Planned** with the Learn AR with SPECS skill pack (`plan-lens`). The approved design brief is in [`devpost/design-brief.md`](devpost/design-brief.md). Changes made after reviewing the first build are marked *(changed)* in the brief.
 - **Built** with the CLAD plugin and the Lens Studio MCP server in Lens Studio 5.25.1, for SPECS, using the Spectacles Interaction Kit and UI Kit.
-- **Tested** with one LEAF scenario per done criterion in the brief. All 6 pass in the Lens Studio preview:
+- **Tested** with one LEAF scenario per done criterion in the brief. All 7 pass in the Lens Studio preview (criterion 5 has two scenarios: an early Try start and a verified one):
 
 | Done criterion | LEAF scenario |
 |---|---|
 | After STOP the motor stops but all three lines stay red | `ZS1_StopKeepsLinesRed` |
-| The disconnect turns the power line grey and shows a lock and tag | `ZS2_DisconnectLocksPower` |
-| The ball valve leaves pressure amber; only the bleed valve turns it grey | `ZS3_PressureValveThenBleed` |
-| The block under the ram turns the ram line grey | `ZS4_BlockUnderRam` |
+| The disconnect turns the load side grey, keeps the line side live and shows a lock and tag | `ZS2_DisconnectLocksPower` |
+| The ball valve leaves pressure trapped (yellow); only the bleed valve turns it grey | `ZS3_PressureValveThenBleed` |
+| The block under the ram turns the ram line grey and the ram rests on it | `ZS4_BlockUnderRam` |
 | An early Try start sounds the alarm and flashes the live line | `ZS5a_EarlyTryStartAlarms` |
 | With all three safe, Try start turns the machine green | `ZS5b_ZeroEnergyVerified` |
+| RESET after Zero energy verified brings back the running press | `ZS6_ResetTrainsAgain` |
 
-To run them, turn on **Auto Run** on the `ZeroStateScenarioClient` component of the `LeafIndex` object and start the preview. The Logger prints one PASS line per scenario and a summary.
+The latest run is in [`devpost/leaf-results.txt`](devpost/leaf-results.txt). To run them yourself, use the LEAF panel, or turn on **Auto Run** on the `ZeroStateScenarioClient` component of the `LeafIndex` object and start the preview; the Logger then prints `ZS_LEAF PASS` per scenario and a summary. LEAF's simulated hand cannot aim the block at an exact point, so ZS4 places it through the same release rule the hand uses; the real drag-to-snap was checked in the interactive preview.
 
 - **Assets:** the press is built only from primitive shapes and simple materials. The six sound effects (motor hum, low pulse, clunk, hiss, thud, alarm) were synthesized for this project.
+
+- **Reviewed** after the build in three rounds of testing in the preview (first-timers, speed runners, walkers at 1 m and 2.5 m, a trainer running RESET twice, wrong orders) and fixed each finding.
+
+## Challenges and what I learned
+
+- **Showing "off but not safe".** The first build covered the view with a large translucent press. An open frame with thin beams and bright, pulsing lines made the energy readable from 2 m.
+- **Colours must not compete.** Trapped pressure first used amber, which looked like the orange safety block. It is now a clear yellow, so "still dangerous" and "safety device" read differently.
+- **Labels that tell the truth from every side.** A far label could appear on top of a near part, so labels hide when a solid part is between you and them.
+- **Domain accuracy.** Locking the disconnect does not make the wall feed safe, so that part stays live.
+
+## What's next
+
+- Line the energy layer up on a real press in a workshop.
+- More machines (conveyor, packaging line) with their own energy sources.
+- A trainer view that shows every label at once for a class.
 
 ## Run it
 
