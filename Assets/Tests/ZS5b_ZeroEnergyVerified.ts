@@ -21,6 +21,9 @@ export class ZS5b_ZeroEnergyVerified extends Scenario {
       expect(main.getLineColor(s)).toBe("green")
     }
     expect(main.areRamArrowsVisible()).toBe(false)
+    // The safety block keeps its own safety colour so "block under the ram" stays visible; the slot outline turns green.
+    expect(main.isSafetyBlockGreen()).toBe(false)
+    expect(main.isSlotOutlineGreen()).toBe(true)
     // The top button now reads RESET and is active; Try start is inactive.
     expect(main.getTopButtonCaption()).toBe("RESET")
     expect(main.isTopButtonActive()).toBe(true)

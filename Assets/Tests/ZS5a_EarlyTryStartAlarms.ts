@@ -18,7 +18,7 @@ export class ZS5a_EarlyTryStartAlarms extends Scenario {
     expect(flashed.indexOf("pressure") >= 0).toBe(true)
     expect(flashed.indexOf("gravity") >= 0).toBe(true)
     expect(flashed.indexOf("power") >= 0).toBe(false)
-    expect(main.getStatusLine()).toBe("Still live: pressure, gravity")
+    expect(main.getStatusLine()).toBe("Still live:\npressure, gravity")
     expect(main.getPhase()).toBe("stopped")
     expect(main.isFinalMessageVisible()).toBe(false)
     expect(main.isMachineGreen()).toBe(false)
