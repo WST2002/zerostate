@@ -19,8 +19,14 @@ type LabelEntry = {
   blocked: boolean
   endGap: number
 }
-/** onlyFor: label keys this occluder hides (null = every label). */
-type Occluder = {t: Transform; onlyFor: string[] | null}
+/**
+ * onlyFor: label keys this occluder hides (null = every label).
+ * behindHalfSize: when set, it also hides them while it sits behind any part of the label plate (half width, half
+ * height in cm) on the line of sight.
+ */
+type Occluder = {t: Transform; onlyFor: string[] | null; behindHalfSize: vec2 | null}
+/** How far (cm) past a label the line of sight is checked for an occluder behind it. */
+const BEHIND_CHECK_CM = 300
 
 @component
 export class ZeroStateLabelsUI extends BaseScriptComponent {
@@ -116,21 +122,24 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   /**
    * A solid part whose mesh is a unit primitive scaled to size (box, or a cylinder treated as its box).
    * onlyFor limits it to some labels (e.g. an invisible box over a part that only one far label must not sit on).
+   * behindHalfSize: the label also hides while this box is behind its plate (this half size, cm), so it never sits on it.
    */
-  addOccluder(mesh: SceneObject, onlyFor: string[] | null = null): void {
-    this.occluders.push({t: mesh.getTransform(), onlyFor})
+  addOccluder(mesh: SceneObject, onlyFor: string[] | null = null, behindHalfSize: vec2 | null = null): void {
+    this.occluders.push({t: mesh.getTransform(), onlyFor, behindHalfSize})
   }
 
-  /** True when the segment from the user to the label passes through an occluder, away from both ends. */
+  /**
+   * True when the segment from the user to the label passes through an occluder, away from both ends, or when an
+   * occluder with behindHalfSize lies on the line of sight past the label plate.
+   */
   private isBlocked(key: string, cam: vec3, target: vec3): boolean {
     const length = cam.distance(target)
     if (length < 1) return false
     for (const o of this.occluders) {
       if (o.onlyFor && o.onlyFor.indexOf(key) < 0) continue
       const inv = o.t.getInvertedWorldTransform()
-      const a = inv.multiplyPoint(cam)
-      const b = inv.multiplyPoint(target)
-      const enter = segmentEntersUnitBox(a, b)
+      if (o.behindHalfSize && isBehindPlate(inv, cam, target, o.behindHalfSize)) return true
+      const enter = segmentEntersUnitBox(inv.multiplyPoint(cam), inv.multiplyPoint(target))
       if (enter < 0) continue
       const d = enter * length
       if (d > 25 && length - d > 20) return true
@@ -172,6 +181,23 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       }
     }
   }
+}
+
+/** True when the line of sight through the plate centre or any plate corner (yaw-facing plate) hits the box past it. */
+function isBehindPlate(inv: mat4, cam: vec3, target: vec3, half: vec2): boolean {
+  const flat = new vec3(target.x - cam.x, 0, target.z - cam.z)
+  if (flat.length < 1) return false
+  const f = flat.normalize()
+  const right = new vec3(f.z, 0, -f.x)
+  const points = [target]
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) points.push(target.add(right.uniformScale(sx * half.x)).add(new vec3(0, sy * half.y, 0)))
+  }
+  for (const p of points) {
+    const beyond = p.add(p.sub(cam).normalize().uniformScale(BEHIND_CHECK_CM))
+    if (segmentEntersUnitBox(inv.multiplyPoint(p), inv.multiplyPoint(beyond)) >= 0) return true
+  }
+  return false
 }
 
 /** Segment a->b (local space) against the unit box [-0.5, 0.5]^3: entry interpolant in [0, 1], or -1 when it misses. */
