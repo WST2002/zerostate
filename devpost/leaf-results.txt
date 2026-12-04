@@ -1,21 +1,19 @@
-ZeroState LEAF results — 2026-12-03 18:52 IST
+ZeroState LEAF results — 2026-12-04 16:08 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
-PASS zs1-stop-keeps-lines-red        (18:50:56)
-PASS zs2-disconnect-locks-power      (18:51:04)
-PASS zs3-pressure-valve-then-bleed   (18:51:16)
-PASS zs4-block-under-ram             (18:51:26)
-PASS zs5a-early-try-start-alarms     (18:51:34)
-PASS zs5b-zero-energy-verified       (18:51:47)
-PASS zs6-reset-trains-again          (18:52:02)
+PASS zs1-stop-keeps-lines-red        (16:07:17)
+PASS zs2-disconnect-locks-power      (16:07:26)
+PASS zs3-pressure-valve-then-bleed   (16:07:39)
+PASS zs4-block-under-ram             (16:07:50)
+PASS zs5a-early-try-start-alarms     (16:08:01)
+PASS zs5b-zero-energy-verified       (16:08:15)
+PASS zs6-reset-trains-again          (16:08:35)
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 4):
-- The "480 V live" and "Line side live" labels sit on the red feed riser, text ending at the riser; ZS1/ZS2 still assert when each is shown and hidden.
-- The flywheel moved to a drive motor on top of the crown (in the start view); ZS1 (turns while running, still after STOP) and ZS6 (turns again after RESET) pass unchanged.
-- The pressure label anchor is about 8 cm lower; ZS3/ZS4 pass unchanged.
-- The final message is centred higher over the press; ZS5b passes unchanged.
-- The slow line pulse is now 0.6-1.0 (was 0.3-1.0); the colour checks are ratio-based and pass at any point of the pulse. The fast flash (ZS5a, ZS3 wrong order) is unchanged.
+Changes covered by this run (fix round 5):
+- The three gravity arrows sit closer together (outer ones 18 cm from the centre) and the pressure label anchor is 4 cm further left; ZS3/ZS4 (pressure label text, arrows hidden after the block snaps) pass unchanged.
+- "450 kg suspended" sits on the front-left edge of the ram and also hides while the disconnect is directly behind its plate; ZS2 (gravity label visible after the disconnect is locked) and ZS5b (labels hidden at zero energy) pass unchanged.
+- The slot outline is light grey at rest (glow while held and green in the final state are unchanged); ZS4 (glow off after release) and ZS5b (final state) pass unchanged; the glow while held and the grey rest colour were checked by hand in the preview.
 
-Notes: the first three run requests right after resuming Preview 1 stalled (the lens reset but the run command never arrived; the LEAF tool reported "cancelled" / timed out). No scenario started or failed in those tries; the fourth request ran normally and the seven scenarios then ran back to back.
-Logger: 0 error lines from the Lens during the run (the only E lines are the three LEAF tool cancels above and one analytics network send).
+Notes: every scenario ran on the first request, no stalls.
+Logger: 0 error lines (E/F) in the Lens Studio log for the whole session (15:54-16:09).
