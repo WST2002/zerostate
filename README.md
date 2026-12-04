@@ -59,7 +59,7 @@ The latest run is in [`devpost/leaf-results.txt`](devpost/leaf-results.txt). To 
 
 - **Assets:** the press is built only from primitive shapes and simple materials. The six sound effects (motor hum, low pulse, clunk, hiss, thud, alarm) were synthesized for this project.
 
-- **Reviewed** after the build in three rounds of testing in the preview (first-timers, speed runners, walkers at 1 m and 2.5 m, a trainer running RESET twice, wrong orders) and fixed each finding.
+- **Reviewed** after the build in several rounds of testing in the preview (first-timers, speed runners, walkers at 1 m and 2.5 m, a trainer running RESET twice, wrong orders) and fixed each finding.
 
 ## Challenges and what I learned
 
