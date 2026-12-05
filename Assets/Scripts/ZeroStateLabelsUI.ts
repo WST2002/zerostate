@@ -5,7 +5,7 @@
  * user to it, so a far label never shows through a nearer part. The open frame is not an occluder.
  * Labels turn (yaw only) to face the user so they stay readable while walking around the press.
  * Each label has a soft, semi-transparent dark backing so it reads cleanly over light machine parts.
- * Exposes: registerLabel, addOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
+ * Exposes: registerLabel, addOccluder, addBehindOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
  * Attach to an authored SceneObject; label anchors are authored empties next to each part.
  */
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
@@ -21,10 +21,11 @@ type LabelEntry = {
 }
 /**
  * onlyFor: label keys this occluder hides (null = every label).
- * behindHalfSize: when set, it also hides them while it sits behind any part of the label plate (half width, half
+ * inFront: hides them while it is between the user and the label.
+ * behindHalfSize: when set, it hides them while it sits behind any part of the label plate (half width, half
  * height in cm) on the line of sight.
  */
-type Occluder = {t: Transform; onlyFor: string[] | null; behindHalfSize: vec2 | null}
+type Occluder = {t: Transform; onlyFor: string[] | null; inFront: boolean; behindHalfSize: vec2 | null}
 /** How far (cm) past a label the line of sight is checked for an occluder behind it. */
 const BEHIND_CHECK_CM = 300
 
@@ -122,15 +123,22 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   /**
    * A solid part whose mesh is a unit primitive scaled to size (box, or a cylinder treated as its box).
    * onlyFor limits it to some labels (e.g. an invisible box over a part that only one far label must not sit on).
-   * behindHalfSize: the label also hides while this box is behind its plate (this half size, cm), so it never sits on it.
    */
-  addOccluder(mesh: SceneObject, onlyFor: string[] | null = null, behindHalfSize: vec2 | null = null): void {
-    this.occluders.push({t: mesh.getTransform(), onlyFor, behindHalfSize})
+  addOccluder(mesh: SceneObject, onlyFor: string[] | null = null): void {
+    this.occluders.push({t: mesh.getTransform(), onlyFor, inFront: true, behindHalfSize: null})
   }
 
   /**
-   * True when the segment from the user to the label passes through an occluder, away from both ends, or when an
-   * occluder with behindHalfSize lies on the line of sight past the label plate.
+   * The labels in onlyFor hide while this box (unit primitive scaled to size) is behind any part of their plate
+   * (half size in cm) on the line of sight, so they never sit on it. Being in front of them is not checked here.
+   */
+  addBehindOccluder(mesh: SceneObject, onlyFor: string[], plateHalfSize: vec2): void {
+    this.occluders.push({t: mesh.getTransform(), onlyFor, inFront: false, behindHalfSize: plateHalfSize})
+  }
+
+  /**
+   * True when the segment from the user to the label passes through an in-front occluder, away from both ends, or
+   * when an occluder with behindHalfSize lies on the line of sight past the label plate.
    */
   private isBlocked(key: string, cam: vec3, target: vec3): boolean {
     const length = cam.distance(target)
@@ -139,6 +147,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       if (o.onlyFor && o.onlyFor.indexOf(key) < 0) continue
       const inv = o.t.getInvertedWorldTransform()
       if (o.behindHalfSize && isBehindPlate(inv, cam, target, o.behindHalfSize)) return true
+      if (!o.inFront) continue
       const enter = segmentEntersUnitBox(inv.multiplyPoint(cam), inv.multiplyPoint(target))
       if (enter < 0) continue
       const d = enter * length
@@ -183,15 +192,18 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   }
 }
 
-/** True when the line of sight through the plate centre or any plate corner (yaw-facing plate) hits the box past it. */
+/**
+ * True when the line of sight through a 3 x 3 grid on the plate (centre, edge midpoints, corners; yaw-facing plate)
+ * hits the box past it, so a box narrower than the plate is not missed between the corners.
+ */
 function isBehindPlate(inv: mat4, cam: vec3, target: vec3, half: vec2): boolean {
   const flat = new vec3(target.x - cam.x, 0, target.z - cam.z)
   if (flat.length < 1) return false
   const f = flat.normalize()
   const right = new vec3(f.z, 0, -f.x)
-  const points = [target]
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) points.push(target.add(right.uniformScale(sx * half.x)).add(new vec3(0, sy * half.y, 0)))
+  const points: vec3[] = []
+  for (const sx of [-1, 0, 1]) {
+    for (const sy of [-1, 0, 1]) points.push(target.add(right.uniformScale(sx * half.x)).add(new vec3(0, sy * half.y, 0)))
   }
   for (const p of points) {
     const beyond = p.add(p.sub(cam).normalize().uniformScale(BEHIND_CHECK_CM))

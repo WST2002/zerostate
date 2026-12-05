@@ -49,11 +49,12 @@ const LABEL_OCCLUDERS = [
   "WallFeedBox",
 ]
 /**
- * Invisible box over the disconnect and its feed, for the gravity label only: "450 kg suspended" hides while this box
- * is in front of it (right side) or behind any part of its plate (left side), so it never sits on the disconnect.
+ * "450 kg suspended" never sits on the disconnect: it hides while this invisible box over the disconnect and its
+ * bracket is in front of it (right side), or while the disconnect box itself is behind any part of its plate (left side).
  */
 const GRAVITY_LABEL_SHIELD = "DisconnectLabelShield"
-/** Half size (cm) of the "450 kg suspended" plate plus a margin, for the shield's behind-the-label check. */
+const GRAVITY_LABEL_BEHIND_BOX = "DisconnectBody"
+/** Half size (cm) of the "450 kg suspended" plate plus a margin, for the behind-the-label check. */
 const GRAVITY_PLATE_HALF_CM = new vec2(12, 2.5)
 /** The power and line-side labels end this far (cm) to the viewer's left of the feed riser centre (riser is 4 cm wide). */
 const FEED_LABEL_GAP_CM = 3.5
@@ -338,7 +339,8 @@ export class ZeroStateMain extends BaseScriptComponent {
       this.labelsUI.registerLabel("gravity", requireChild(root, PART.labelGravity), LABEL_TEXT.gravity)
       this.labelsUI.registerLabel(LINE_SIDE_LABEL, requireChild(root, PART.labelLineSide), LINE_SIDE_TEXT, FEED_LABEL_GAP_CM)
       for (const name of LABEL_OCCLUDERS) this.labelsUI.addOccluder(requireChild(root, name))
-      this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"], GRAVITY_PLATE_HALF_CM)
+      this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
+      this.labelsUI.addBehindOccluder(requireChild(root, GRAVITY_LABEL_BEHIND_BOX), ["gravity"], GRAVITY_PLATE_HALF_CM)
     }
     if (this.autoPlace) this.placeInFrontOfUser()
     this.ready = true
