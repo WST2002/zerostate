@@ -5,7 +5,7 @@
  * user to it, so a far label never shows through a nearer part. The open frame is not an occluder.
  * Labels turn (yaw only) to face the user so they stay readable while walking around the press.
  * Each label has a soft, semi-transparent dark backing so it reads cleanly over light machine parts.
- * Exposes: registerLabel, addOccluder, addPlateOccluder, addBehindOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
+ * Exposes: registerLabel, addOccluder, addTextOccluder, addBehindOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
  * Attach to an authored SceneObject; label anchors are authored empties next to each part.
  */
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
@@ -18,12 +18,17 @@ type LabelEntry = {
   energyPresent: boolean
   blocked: boolean
   endGap: number
+  /** Character box half size (cm) measured for textHalfFor; measured again only when the text changes. */
+  textHalf: vec2 | null
+  textHalfFor: string
 }
 /**
  * onlyFor: label keys this occluder hides (null = every label).
  * inFront: hides them while it is between the user and the label.
- * frontHalfSize: when set, the in-front check runs through a 3 x 3 grid on the label plate (half width, half height
- * in cm) instead of only its centre, so a thin part crossing the plate edge is caught too.
+ * onText: the in-front check runs through a 9 x 3 grid on the label's text as it is shown now (its real character box,
+ * so "trapped" counts wider than "live") instead of only its centre, and hides the label only when at least
+ * FRONT_MIN_HITS of those points are covered, so a part that merely touches a corner of the text does not hide it.
+ * cone: the mesh is a unit cone (apex at local +Y, base radius 0.5 at local -Y), tested by its true shape, not its box.
  * whileEnabled: only counts while this SceneObject is enabled in the hierarchy (e.g. arrows that come and go).
  * behindHalfSize: when set, it hides them while it sits behind any part of the label plate (half width, half
  * height in cm) on the line of sight.
@@ -32,12 +37,19 @@ type Occluder = {
   t: Transform
   onlyFor: string[] | null
   inFront: boolean
-  frontHalfSize: vec2 | null
+  onText: boolean
+  cone: boolean
   whileEnabled: SceneObject | null
   behindHalfSize: vec2 | null
 }
 /** How far (cm) past a label the line of sight is checked for an occluder behind it. */
 const BEHIND_CHECK_CM = 300
+/** Columns of the in-front grid on a label's text (rows are always 3). */
+const FRONT_GRID_COLUMNS = 9
+/** Grid points of the text that must be covered before a part in front hides the label. */
+const FRONT_MIN_HITS = 2
+/** Samples along the part of a sight line inside a cone's bounding box. */
+const CONE_SAMPLES = 24
 
 @component
 export class ZeroStateLabelsUI extends BaseScriptComponent {
@@ -107,7 +119,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     text.backgroundSettings.margins = Rect.create(1.2, 1.2, 0.6, 0.6)
     text.backgroundSettings.cornerRadius = 0.8
     root.enabled = false
-    this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false, endGap}
+    this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false, endGap, textHalf: null, textHalfFor: ""}
   }
 
   setLabelText(key: string, value: string): void {
@@ -139,22 +151,25 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       t: mesh.getTransform(),
       onlyFor,
       inFront: true,
-      frontHalfSize: null,
+      onText: false,
+      cone: false,
       whileEnabled: null,
       behindHalfSize: null
     })
   }
 
   /**
-   * A thin part that can sit in front of part of a label plate (half size in cm): the labels in onlyFor hide while
-   * the line of sight to any point of a 3 x 3 grid on their plate passes through it. Counts only while it is enabled.
+   * A thin part that can sit in front of part of a (centred) label: the labels in onlyFor hide while it really covers
+   * their text, i.e. the lines of sight to at least FRONT_MIN_HITS points of a 9 x 3 grid on the text's character box
+   * pass through it. cone: the mesh is a unit cone, tested by its true shape. Counts only while it is enabled.
    */
-  addPlateOccluder(mesh: SceneObject, onlyFor: string[], plateHalfSize: vec2): void {
+  addTextOccluder(mesh: SceneObject, onlyFor: string[], cone: boolean = false): void {
     this.occluders.push({
       t: mesh.getTransform(),
       onlyFor,
       inFront: true,
-      frontHalfSize: plateHalfSize,
+      onText: true,
+      cone,
       whileEnabled: mesh,
       behindHalfSize: null
     })
@@ -169,7 +184,8 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       t: mesh.getTransform(),
       onlyFor,
       inFront: false,
-      frontHalfSize: null,
+      onText: false,
+      cone: false,
       whileEnabled: null,
       behindHalfSize: plateHalfSize
     })
@@ -182,21 +198,48 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   private isBlocked(key: string, cam: vec3, target: vec3): boolean {
     const length = cam.distance(target)
     if (length < 1) return false
+    let measured = false
+    let textHalf: vec2 | null = null
     for (const o of this.occluders) {
       if (o.onlyFor && o.onlyFor.indexOf(key) < 0) continue
       if (o.whileEnabled && !o.whileEnabled.isEnabledInHierarchy) continue
       const inv = o.t.getInvertedWorldTransform()
       if (o.behindHalfSize && isBehindPlate(inv, cam, target, o.behindHalfSize)) return true
       if (!o.inFront) continue
-      const points = o.frontHalfSize ? platePoints(cam, target, o.frontHalfSize) : [target]
+      if (o.onText && !measured) {
+        textHalf = this.textHalfSize(key)
+        measured = true
+      }
+      const half = o.onText ? textHalf : null
+      const points = half ? platePoints(cam, target, half, FRONT_GRID_COLUMNS) : [target]
+      const needed = half ? FRONT_MIN_HITS : 1
+      const localCam = inv.multiplyPoint(cam)
+      let hits = 0
       for (const p of points) {
-        const enter = segmentEntersUnitBox(inv.multiplyPoint(cam), inv.multiplyPoint(p))
+        const localP = inv.multiplyPoint(p)
+        const enter = o.cone ? segmentEntersUnitCone(localCam, localP) : segmentEntersUnitBox(localCam, localP)
         if (enter < 0) continue
         const d = enter * length
-        if (d > 25 && length - d > 20) return true
+        if (d > 25 && length - d > 20 && ++hits >= needed) return true
       }
     }
     return false
+  }
+
+  /**
+   * Half width and height (cm) of the label's characters as shown now, or null before the text has a layout.
+   * Measured once per text (getBoundingBox is rate-limited per frame).
+   */
+  private textHalfSize(key: string): vec2 | null {
+    const l = this.labels[key]
+    if (l.textHalf && l.textHalfFor === l.text.text) return l.textHalf
+    const box = l.text.getBoundingBox()
+    const scale = l.root.getTransform().getWorldScale()
+    const half = new vec2(((box.right - box.left) / 2) * scale.x, ((box.top - box.bottom) / 2) * scale.y)
+    if (half.x <= 0 || half.y <= 0) return null
+    l.textHalf = half
+    l.textHalfFor = l.text.text
+    return half
   }
 
   private checkLineOfSight(cam: vec3): void {
@@ -240,21 +283,25 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
  * hits the box past it, so a box narrower than the plate is not missed between the corners.
  */
 function isBehindPlate(inv: mat4, cam: vec3, target: vec3, half: vec2): boolean {
-  for (const p of platePoints(cam, target, half)) {
+  for (const p of platePoints(cam, target, half, 3)) {
     const beyond = p.add(p.sub(cam).normalize().uniformScale(BEHIND_CHECK_CM))
     if (segmentEntersUnitBox(inv.multiplyPoint(p), inv.multiplyPoint(beyond)) >= 0) return true
   }
   return false
 }
 
-/** 3 x 3 grid on a yaw-facing plate centred on target (centre, edge midpoints, corners); empty when cam is above it. */
-function platePoints(cam: vec3, target: vec3, half: vec2): vec3[] {
+/**
+ * columns x 3 grid on a yaw-facing plate centred on target, edges included (3 columns: centre, edge midpoints,
+ * corners); empty when cam is above it.
+ */
+function platePoints(cam: vec3, target: vec3, half: vec2, columns: number): vec3[] {
   const flat = new vec3(target.x - cam.x, 0, target.z - cam.z)
   if (flat.length < 1) return []
   const f = flat.normalize()
   const right = new vec3(f.z, 0, -f.x)
   const points: vec3[] = []
-  for (const sx of [-1, 0, 1]) {
+  for (let i = 0; i < columns; i++) {
+    const sx = -1 + (2 * i) / (columns - 1)
     for (const sy of [-1, 0, 1]) points.push(target.add(right.uniformScale(sx * half.x)).add(new vec3(0, sy * half.y, 0)))
   }
   return points
@@ -262,6 +309,28 @@ function platePoints(cam: vec3, target: vec3, half: vec2): vec3[] {
 
 /** Segment a->b (local space) against the unit box [-0.5, 0.5]^3: entry interpolant in [0, 1], or -1 when it misses. */
 function segmentEntersUnitBox(a: vec3, b: vec3): number {
+  const range = segmentUnitBoxRange(a, b)
+  return range ? range[0] : -1
+}
+
+/**
+ * Segment a->b (local space) against the unit cone inside [-0.5, 0.5]^3 (apex at y = 0.5, base radius 0.5 at
+ * y = -0.5): first sampled interpolant inside the cone, or -1 when it misses.
+ */
+function segmentEntersUnitCone(a: vec3, b: vec3): number {
+  const range = segmentUnitBoxRange(a, b)
+  if (!range) return -1
+  for (let i = 0; i <= CONE_SAMPLES; i++) {
+    const t = range[0] + ((range[1] - range[0]) * i) / CONE_SAMPLES
+    const p = a.add(b.sub(a).uniformScale(t))
+    const r = 0.5 * (0.5 - p.y)
+    if (p.x * p.x + p.z * p.z <= r * r) return t
+  }
+  return -1
+}
+
+/** Segment a->b (local space) against the unit box [-0.5, 0.5]^3: [entry, exit] interpolants in [0, 1], or null. */
+function segmentUnitBoxRange(a: vec3, b: vec3): [number, number] | null {
   let tMin = 0
   let tMax = 1
   const from = [a.x, a.y, a.z]
@@ -269,7 +338,7 @@ function segmentEntersUnitBox(a: vec3, b: vec3): number {
   for (let i = 0; i < 3; i++) {
     const d = to[i] - from[i]
     if (Math.abs(d) < 1e-6) {
-      if (from[i] < -0.5 || from[i] > 0.5) return -1
+      if (from[i] < -0.5 || from[i] > 0.5) return null
       continue
     }
     let t1 = (-0.5 - from[i]) / d
@@ -281,7 +350,7 @@ function segmentEntersUnitBox(a: vec3, b: vec3): number {
     }
     tMin = Math.max(tMin, t1)
     tMax = Math.min(tMax, t2)
-    if (tMin > tMax) return -1
+    if (tMin > tMax) return null
   }
-  return tMin
+  return [tMin, tMax]
 }

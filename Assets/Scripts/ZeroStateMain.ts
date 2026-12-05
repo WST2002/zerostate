@@ -56,8 +56,11 @@ const GRAVITY_LABEL_SHIELD = "DisconnectLabelShield"
 const GRAVITY_LABEL_BEHIND_BOX = "DisconnectBody"
 /** Half size (cm) of the "450 kg suspended" plate plus a margin, for the behind-the-label check. */
 const GRAVITY_PLATE_HALF_CM = new vec2(12, 2.5)
-/** Half size (cm) of the "2,400 psi live" / "trapped" plate. */
-const PRESSURE_PLATE_HALF_CM = new vec2(12, 2.5)
+/**
+ * Right column, its trim and the red power cable down it: from the front-right the far pressure label must not sit
+ * on them, where it would read as the label of the disconnect's cable.
+ */
+const PRESSURE_LABEL_RIGHT_SIDE = ["ColumnR", "ColumnTrimR", "PowerMotorCable"]
 /** The power and line-side labels end this far (cm) to the viewer's left of the feed riser centre (riser is 4 cm wide). */
 const FEED_LABEL_GAP_CM = 3.5
 /** Subtrees that are not machine body: energy lines, locks, slot marker, control discs and UI. */
@@ -343,8 +346,15 @@ export class ZeroStateMain extends BaseScriptComponent {
       for (const name of LABEL_OCCLUDERS) this.labelsUI.addOccluder(requireChild(root, name))
       this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
       this.labelsUI.addBehindOccluder(requireChild(root, GRAVITY_LABEL_BEHIND_BOX), ["gravity"], GRAVITY_PLATE_HALF_CM)
-      // While shown, the gravity arrows are nearer than the far pressure label from the front-right: hide it there.
-      for (const a of this.gravityArrows) this.labelsUI.addPlateOccluder(a, ["pressure"], PRESSURE_PLATE_HALF_CM)
+      // The far pressure label hides while a nearer part really covers its text: an arrow (true cone / shaft
+      // shape, only while shown) from the front-right, or the right column and its cable further round.
+      for (const a of this.gravityArrows) {
+        const cone = a.name.indexOf("GravityArrow") === 0
+        this.labelsUI.addTextOccluder(a, ["pressure"], cone)
+      }
+      for (const name of PRESSURE_LABEL_RIGHT_SIDE) {
+        this.labelsUI.addTextOccluder(requireChild(root, name), ["pressure"])
+      }
     }
     if (this.autoPlace) this.placeInFrontOfUser()
     this.ready = true
