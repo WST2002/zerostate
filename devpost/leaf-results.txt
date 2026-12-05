@@ -1,16 +1,16 @@
-ZeroState LEAF results — 2026-12-06 01:52 IST
+ZeroState LEAF results — 2026-12-06 02:43 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
 PASS zs1-stop-keeps-lines-red (3.5 s)
-PASS zs2-disconnect-locks-power (2.0 s)
-PASS zs3-pressure-valve-then-bleed (6.4 s)
-PASS zs4-block-under-ram (5.0 s)
-PASS zs5a-early-try-start-alarms (3.1 s)
-PASS zs5b-zero-energy-verified (5.5 s)
-PASS zs6-reset-trains-again (8.1 s)
+PASS zs2-disconnect-locks-power (1.8 s)
+PASS zs3-pressure-valve-then-bleed (6.2 s)
+PASS zs4-block-under-ram (4.7 s)
+PASS zs5a-early-try-start-alarms (2.5 s)
+PASS zs5b-zero-energy-verified (6.5 s)
+PASS zs6-reset-trains-again (7.8 s)
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 13):
-- In the check of whether a nearer part covers the text of "480 V live" / "Line side live", the round parts (the hydraulic cylinder and the motor) now count by their real round shape instead of their box. From the front-left the labels no longer hide when only the corner of the cylinder's box, not the cylinder itself, is in front of their text. From the safety block station they still hide behind the cylinder.
+Changes covered by this run (fix round 14):
+- One rule for every energy label: it hides while any nearer part of the press really covers its text (grid over the whole text, at least two covered points, true round shape of the cylinders and arrow cones). The parts that count are the machine bodies, the whole frame (columns, crown beam, bed, base rails and trims), the wall feed pole and box, the lever, valve handle, bleed knob, padlocks, tags, buttons, and the energy lines. Each label ignores its own parts that it touches (feed riser and feed run for the power labels, the hose riser for the pressure label, the ram, gravity bar and arrows for the gravity label). From the back-left the pressure label is no longer drawn over the near hose.
 
 Logger: 0 Lens error lines (E/F).
