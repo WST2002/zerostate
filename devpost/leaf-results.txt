@@ -1,4 +1,4 @@
-ZeroState LEAF results — 2026-12-05 21:37 IST
+ZeroState LEAF results — 2026-12-05 22:58 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
 PASS zs1-stop-keeps-lines-red
@@ -10,8 +10,9 @@ PASS zs5b-zero-energy-verified
 PASS zs6-reset-trains-again
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 9):
-- Layout only: the "2,400 psi live / trapped" label moved 14 cm lower and 2 cm right (towards the ram), so from the start view its text sits below the tip of the left gravity arrow instead of level with it. The occluder rule is unchanged. At the start view the label now stays shown for every head position checked from 50 cm left to 50 cm right, after STOP and after the valve; from the front-right and further round it still never sits over a nearer arrow, column or cable. ZS3 (pressure label text live / trapped) passes unchanged; the angles were checked by hand in the preview.
-- zs1: the first request timed out in the LEAF tool (same tool hang as QA round 10); the retry passed at once with no change to the Lens.
+Changes covered by this run (fix round 10):
+- The "2,400 psi live / trapped" label now starts right at its hose riser (like "480 V live" ends at its feed riser), above the ball valve, so it reads as the hose's label from every angle. Seen from the front it sits in the 8 cm gap between the left column top and the crown beam, and slides a few cm up or down the riser with head height so its text stays in that gap. It hides while a nearer press part (columns, crown beam and trims, ram rod, disconnect, red power cable and feed) really covers its text; the occluder rule is unchanged. Labels show within 3.0 m (was 2.8 m).
+- The first zs1 run of this round failed (pressure label hidden at the exact start pose: the top of the left column covered the lower corner of its text before the slide was added). After the slide all 7 passed; the label was then moved onto the riser centre line (0.5 cm closer, so its plate meets the riser from behind too) and all 7 were run again on that final build (this list).
+- Final run: zs1's first request timed out in the LEAF tool before the scenario started (same tool hang as QA round 10; the plugin cancelled it when zs2 began); the retry passed at once with no change to the Lens.
 
 Logger: 0 Lens error lines (E/F) from the final build.
