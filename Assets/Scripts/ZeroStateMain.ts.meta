@@ -99,7 +99,7 @@
     - '// @ui {"widget":"group_start", "label":"Placement"}'
     - '// @input bool autoPlace = true {"hint":"Place the press in front of the user automatically at start"}'
     - '// @input float placeDistanceCm = 200 {"hint":"Distance from the user to the press centre, in cm", "widget":"slider", "min":80, "max":300, "step":5}'
-    - '// @input float eyeHeightCm = 160 {"hint":"Assumed eye height above the floor, in cm (the press stands on the floor)", "widget":"slider", "min":100, "max":200, "step":1}'
+    - '// @input float eyeHeightCm = 160 {"hint":"The press base is placed this far (cm) below the eyes, a typical standing eye height, so every trainee gets the same view (not the real floor)", "widget":"slider", "min":100, "max":200, "step":1}'
     - '// @ui {"widget":"group_end"}'
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"group_start", "label":"Settings"}'

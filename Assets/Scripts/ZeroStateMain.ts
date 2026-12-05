@@ -56,6 +56,8 @@ const GRAVITY_LABEL_SHIELD = "DisconnectLabelShield"
 const GRAVITY_LABEL_BEHIND_BOX = "DisconnectBody"
 /** Half size (cm) of the "450 kg suspended" plate plus a margin, for the behind-the-label check. */
 const GRAVITY_PLATE_HALF_CM = new vec2(12, 2.5)
+/** Half size (cm) of the "2,400 psi live" / "trapped" plate. */
+const PRESSURE_PLATE_HALF_CM = new vec2(12, 2.5)
 /** The power and line-side labels end this far (cm) to the viewer's left of the feed riser centre (riser is 4 cm wide). */
 const FEED_LABEL_GAP_CM = 3.5
 /** Subtrees that are not machine body: energy lines, locks, slot marker, control discs and UI. */
@@ -114,7 +116,7 @@ export class ZeroStateMain extends BaseScriptComponent {
   placeDistanceCm: number = 200
 
   @input
-  @hint("Assumed eye height above the floor, in cm (the press stands on the floor)")
+  @hint("The press base is placed this far (cm) below the eyes, a typical standing eye height, so every trainee gets the same view (not the real floor)")
   @widget(new SliderWidget(100, 200, 1))
   eyeHeightCm: number = 160
   @ui.group_end
@@ -341,6 +343,8 @@ export class ZeroStateMain extends BaseScriptComponent {
       for (const name of LABEL_OCCLUDERS) this.labelsUI.addOccluder(requireChild(root, name))
       this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
       this.labelsUI.addBehindOccluder(requireChild(root, GRAVITY_LABEL_BEHIND_BOX), ["gravity"], GRAVITY_PLATE_HALF_CM)
+      // While shown, the gravity arrows are nearer than the far pressure label from the front-right: hide it there.
+      for (const a of this.gravityArrows) this.labelsUI.addPlateOccluder(a, ["pressure"], PRESSURE_PLATE_HALF_CM)
     }
     if (this.autoPlace) this.placeInFrontOfUser()
     this.ready = true
