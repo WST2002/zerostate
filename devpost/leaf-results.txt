@@ -1,18 +1,16 @@
-ZeroState LEAF results — 2026-12-05 23:34 IST
+ZeroState LEAF results — 2026-12-06 00:03 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
-PASS zs1-stop-keeps-lines-red (3.5 s)
-PASS zs2-disconnect-locks-power (1.9 s)
+PASS zs1-stop-keeps-lines-red (3.9 s)
+PASS zs2-disconnect-locks-power (2.0 s)
 PASS zs3-pressure-valve-then-bleed (6.5 s)
-PASS zs4-block-under-ram (4.9 s)
-PASS zs5a-early-try-start-alarms (2.5 s)
-PASS zs5b-zero-energy-verified (5.7 s)
-PASS zs6-reset-trains-again (7.8 s)
+PASS zs4-block-under-ram (5.2 s)
+PASS zs5a-early-try-start-alarms (3.1 s)
+PASS zs5b-zero-energy-verified (6.2 s)
+PASS zs6-reset-trains-again (9.1 s)
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 11):
-- Labels show within 3.5 m (was 3.0 m), so a teacher standing 2.5 m from the press, 50 cm behind the trainee, sees all three "live" labels, also after stepping up to 75 cm to either side. Every label is still hidden 4 m away.
-- The "2,400 psi live / trapped" label may now rise up to 14 cm along its hose riser (was 7 cm), so a trainee who crouches up to 25 cm below the start eye height still sees it through the gap between the left column top and the crown beam.
-- zs1's first request timed out in the LEAF tool before the scenario started (same tool hang as fix round 10; the plugin cancelled it). The retry passed at once with no change to the Lens.
+Changes covered by this run (fix round 12):
+- "480 V live" and "Line side live" now also hide while a nearer solid part of the machine (the hydraulic cylinder, the motor, the ram, the block, the control box ...) really covers their text, checked on a grid over the text itself (which ends at the red feed riser), not only at the riser. From the safety block station the text no longer shows through the cylinder. Everywhere else they show as before.
 
-Logger: 0 Lens error lines (E/F). The only E line is the LEAF plugin's "run cancelled" from the hung request.
+Logger: 0 Lens error lines (E/F).
