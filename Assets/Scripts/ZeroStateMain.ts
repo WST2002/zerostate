@@ -57,12 +57,39 @@ const GRAVITY_LABEL_BEHIND_BOX = "DisconnectBody"
 /** Half size (cm) of the "450 kg suspended" plate plus a margin, for the behind-the-label check. */
 const GRAVITY_PLATE_HALF_CM = new vec2(12, 2.5)
 /**
- * Right column, its trim and the red power cable down it: from the front-right the far pressure label must not sit
- * on them, where it would read as the label of the disconnect's cable.
+ * Parts that come between the user and the pressure label (at the back-left hose riser) when the user walks round to
+ * the front-right: the right column, its trim and the red power cable (where it would read as the cable's label),
+ * the crown beam and its trims, the ram rod, the left column, the disconnect and the red power feed. The label hides
+ * while one of them really covers its text, so it is never drawn over a nearer part.
  */
-const PRESSURE_LABEL_RIGHT_SIDE = ["ColumnR", "ColumnTrimR", "PowerMotorCable"]
+const PRESSURE_LABEL_NEAR_PARTS = [
+  "ColumnR",
+  "ColumnTrimR",
+  "PowerMotorCable",
+  "Crown",
+  "CrownTrimLow",
+  "CrownTrimHigh",
+  "Rod",
+  "ColumnL",
+  "DisconnectBody",
+  "PowerFeed",
+  "PowerFeedRun",
+]
 /** The power and line-side labels end this far (cm) to the viewer's left of the feed riser centre (riser is 4 cm wide). */
 const FEED_LABEL_GAP_CM = 3.5
+/**
+ * The pressure label starts this far (cm) to the viewer's right of the hose riser centre line (riser is 4 cm square,
+ * about 5.6 cm wide seen corner-on), so its backing plate meets the riser from the front and from behind.
+ */
+const PRESSURE_LABEL_GAP_CM = 3
+/**
+ * Seen from the front, the pressure label sits in the gap between the left column top (y 132) and the crown beam
+ * (y 140, front face z 5.6), machine-local cm. That gap is only 8 cm, so the label slides up or down its riser to keep
+ * its text in it at any head height, staying above the ball valve and below the crown. gapY is a little above the
+ * gap's middle because a line of sight that falls towards the label must also clear the back edge of the 10 cm deep
+ * column top.
+ */
+const PRESSURE_SIGHT_GAP = {planeZ: 5.6, gapY: 136.8, minRise: -7, maxRise: 7}
 /** Subtrees that are not machine body: energy lines, locks, slot marker, control discs and UI. */
 const NOT_BODY = [
   PART.powerLine,
@@ -340,19 +367,22 @@ export class ZeroStateMain extends BaseScriptComponent {
       if (this.cameraObject) this.labelsUI.setCamera(this.cameraObject)
       // The power and line-side labels end right at the red feed riser, so they read as its label from every angle.
       this.labelsUI.registerLabel("power", requireChild(root, PART.labelPower), LABEL_TEXT.power, FEED_LABEL_GAP_CM)
-      this.labelsUI.registerLabel("pressure", requireChild(root, PART.labelPressure), LABEL_TEXT.pressure)
+      // The pressure label starts right at its hose riser, so it reads as the hose's label.
+      this.labelsUI.registerLabel("pressure", requireChild(root, PART.labelPressure), LABEL_TEXT.pressure, -PRESSURE_LABEL_GAP_CM)
+      const g = PRESSURE_SIGHT_GAP
+      this.labelsUI.sightThrough("pressure", root, g.planeZ, g.gapY, g.minRise, g.maxRise)
       this.labelsUI.registerLabel("gravity", requireChild(root, PART.labelGravity), LABEL_TEXT.gravity)
       this.labelsUI.registerLabel(LINE_SIDE_LABEL, requireChild(root, PART.labelLineSide), LINE_SIDE_TEXT, FEED_LABEL_GAP_CM)
       for (const name of LABEL_OCCLUDERS) this.labelsUI.addOccluder(requireChild(root, name))
       this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
       this.labelsUI.addBehindOccluder(requireChild(root, GRAVITY_LABEL_BEHIND_BOX), ["gravity"], GRAVITY_PLATE_HALF_CM)
       // The far pressure label hides while a nearer part really covers its text: an arrow (true cone / shaft
-      // shape, only while shown) from the front-right, or the right column and its cable further round.
+      // shape, only while shown), or a part of the press between the user and the riser from the front-right.
       for (const a of this.gravityArrows) {
         const cone = a.name.indexOf("GravityArrow") === 0
         this.labelsUI.addTextOccluder(a, ["pressure"], cone)
       }
-      for (const name of PRESSURE_LABEL_RIGHT_SIDE) {
+      for (const name of PRESSURE_LABEL_NEAR_PARTS) {
         this.labelsUI.addTextOccluder(requireChild(root, name), ["pressure"])
       }
     }

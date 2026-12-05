@@ -5,12 +5,15 @@
  * user to it, so a far label never shows through a nearer part. The open frame is not an occluder.
  * Labels turn (yaw only) to face the user so they stay readable while walking around the press.
  * Each label has a soft, semi-transparent dark backing so it reads cleanly over light machine parts.
- * Exposes: registerLabel, addOccluder, addTextOccluder, addBehindOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
+ * Exposes: registerLabel, sightThrough, addOccluder, addTextOccluder, addBehindOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
  * Attach to an authored SceneObject; label anchors are authored empties next to each part.
  */
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
 
-/** endGap: cm between the anchor and the text end, towards the viewer's left (0 = text centred on the anchor). */
+/**
+ * endGap > 0: the text ends endGap cm to the viewer's left of the anchor; endGap < 0: it starts -endGap cm to the
+ * viewer's right of it; 0: it is centred on the anchor.
+ */
 type LabelEntry = {
   root: SceneObject
   text: Text
@@ -21,6 +24,22 @@ type LabelEntry = {
   /** Character box half size (cm) measured for textHalfFor; measured again only when the text changes. */
   textHalf: vec2 | null
   textHalfFor: string
+  /** When set, the label slides up or down along its part so the user sees it through this gap (see sightThrough). */
+  sight: SightGap | null
+}
+/**
+ * A horizontal gap between nearer parts (e.g. between a column top and the crown beam above it), given in the
+ * frame's local space (cm, upright): the plane z = planeZ, the gap's middle at height gapY. While the user stands in
+ * front of that plane, the label slides along its part so the line from the eye to its text centre crosses the plane
+ * at gapY, so the text stays in the gap at any head height; from behind the plane it sits at its authored height.
+ * minRise / maxRise: how far (cm) it may move below / above the authored anchor.
+ */
+type SightGap = {
+  frame: Transform
+  planeZ: number
+  gapY: number
+  minRise: number
+  maxRise: number
 }
 /**
  * onlyFor: label keys this occluder hides (null = every label).
@@ -50,6 +69,10 @@ const FRONT_GRID_COLUMNS = 9
 const FRONT_MIN_HITS = 2
 /** Samples along the part of a sight line inside a cone's bounding box. */
 const CONE_SAMPLES = 24
+/** A sliding label starts to follow its gap when the user is this far (cm) in front of the gap plane ... */
+const SIGHT_FRONT_FROM_CM = 30
+/** ... and follows it fully from this far. */
+const SIGHT_FRONT_FULL_CM = 60
 
 @component
 export class ZeroStateLabelsUI extends BaseScriptComponent {
@@ -59,7 +82,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   @input
   @hint("Labels appear when the user is within this horizontal distance of the part, in cm")
   @widget(new SliderWidget(50, 400, 5))
-  showDistanceCm: number = 280
+  showDistanceCm: number = 300
 
   @input
   @hint("Text size of each label (font size)")
@@ -102,6 +125,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   /**
    * endGap > 0: the anchor sits inside a thin part (the red feed riser) and the text ends endGap cm to the viewer's
    * left of it, so from every angle the label touches that part instead of floating over its neighbours.
+   * endGap < 0: the same, but the text starts -endGap cm to the viewer's right of the anchor (the pressure riser).
    */
   registerLabel(key: string, anchor: SceneObject, value: string, endGap: number = 0): void {
     const root = createChildSceneObjectWithParentLayer("Label_" + key, anchor)
@@ -109,9 +133,11 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     text.text = value
     text.size = this.labelTextSize
     text.depthTest = true
-    text.horizontalAlignment = endGap > 0 ? HorizontalAlignment.Right : HorizontalAlignment.Center
-    // Right-aligned in a layout rect that ends at the label origin, so the text ends exactly there.
+    text.horizontalAlignment =
+      endGap > 0 ? HorizontalAlignment.Right : endGap < 0 ? HorizontalAlignment.Left : HorizontalAlignment.Center
+    // Aligned in a layout rect that ends (or starts) at the label origin, so the text ends (or starts) exactly there.
     if (endGap > 0) text.layoutRect = Rect.create(-15, 0, -2.25, 2.25)
+    if (endGap < 0) text.layoutRect = Rect.create(0, 30, -2.25, 2.25)
     text.verticalAlignment = VerticalAlignment.Center
     text.textFill.color = this.labelColor
     text.backgroundSettings.enabled = true
@@ -119,7 +145,16 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     text.backgroundSettings.margins = Rect.create(1.2, 1.2, 0.6, 0.6)
     text.backgroundSettings.cornerRadius = 0.8
     root.enabled = false
-    this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false, endGap, textHalf: null, textHalfFor: ""}
+    this.labels[key] = {root, text, anchor, energyPresent: true, blocked: false, endGap, textHalf: null, textHalfFor: "", sight: null}
+  }
+
+  /**
+   * Lets the label slide up or down its part (between minRise and maxRise cm of its authored anchor) so that, seen
+   * from in front of the frame plane z = planeZ, its text sits in the gap at height gapY at any head height
+   * (frame-local cm).
+   */
+  sightThrough(key: string, frame: SceneObject, planeZ: number, gapY: number, minRise: number, maxRise: number): void {
+    this.labels[key].sight = {frame: frame.getTransform(), planeZ, gapY, minRise, maxRise}
   }
 
   setLabelText(key: string, value: string): void {
@@ -243,10 +278,41 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   }
 
   private checkLineOfSight(cam: vec3): void {
-    for (const key in this.labels) {
-      const l = this.labels[key]
-      l.blocked = this.isBlocked(key, cam, l.anchor.getTransform().getWorldPosition())
-    }
+    for (const key in this.labels) this.labels[key].blocked = this.isBlocked(key, cam, this.labelCentre(key, cam))
+  }
+
+  /**
+   * Where the label is checked from the user's side (line of sight and distance): the anchor, or for a label that
+   * starts at its anchor (endGap < 0) the middle of its text, which sits well to the side of the anchor.
+   */
+  private labelCentre(key: string, cam: vec3): vec3 {
+    const l = this.labels[key]
+    const p = this.labelOrigin(key, cam)
+    if (l.endGap >= 0) return p
+    const half = this.textHalfSize(key)
+    if (!half) return p
+    return p.add(yawFacing(cam, p).multiplyVec3(new vec3(-l.endGap + half.x, 0, 0)))
+  }
+
+  /** The anchor position, raised or lowered along its part for a label that slides to stay in a gap (sightThrough). */
+  private labelOrigin(key: string, cam: vec3): vec3 {
+    const l = this.labels[key]
+    const p = l.anchor.getTransform().getWorldPosition()
+    const g = l.sight
+    if (!g) return p
+    const half = this.textHalfSize(key)
+    const c = p.add(yawFacing(cam, p).multiplyVec3(new vec3(half ? -l.endGap + half.x : 0, 0, 0)))
+    const inv = g.frame.getInvertedWorldTransform()
+    const camL = inv.multiplyPoint(cam)
+    const cL = inv.multiplyPoint(c)
+    const w = Math.min(1, (camL.z - g.planeZ - SIGHT_FRONT_FROM_CM) / (SIGHT_FRONT_FULL_CM - SIGHT_FRONT_FROM_CM))
+    if (w <= 0 || cL.z >= g.planeZ) return p
+    // Fraction of the way from the eye to the text where the line crosses the gap plane.
+    const t = (camL.z - g.planeZ) / (camL.z - cL.z)
+    const rise = camL.y + (g.gapY - camL.y) / t - cL.y
+    const pL = inv.multiplyPoint(p)
+    pL.y += w * Math.min(g.maxRise, Math.max(g.minRise, rise))
+    return g.frame.getWorldTransform().multiplyPoint(pL)
   }
 
   private onUpdate(): void {
@@ -261,21 +327,25 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     }
     for (const key in this.labels) {
       const l = this.labels[key]
-      const p = l.anchor.getTransform().getWorldPosition()
-      const dx = cam.x - p.x
-      const dz = cam.z - p.z
-      const near = Math.sqrt(dx * dx + dz * dz) <= this.showDistanceCm
+      const p = this.labelOrigin(key, cam)
+      const c = l.endGap < 0 && l.energyPresent ? this.labelCentre(key, cam) : p
+      const near = Math.hypot(cam.x - c.x, cam.z - c.z) <= this.showDistanceCm
       const show = near && l.energyPresent && !(this.hideWhenBlocked && l.blocked)
       if (l.root.enabled !== show) l.root.enabled = show
       if (show) {
         // Yaw-only billboard: text front (+Z) faces the user.
-        const facing = quat.angleAxis(Math.atan2(dx, dz), vec3.up())
+        const facing = yawFacing(cam, p)
         const t = l.root.getTransform()
         t.setWorldRotation(facing)
-        if (l.endGap > 0) t.setWorldPosition(p.add(facing.multiplyVec3(new vec3(-l.endGap, 0, 0))))
+        if (l.endGap !== 0) t.setWorldPosition(p.add(facing.multiplyVec3(new vec3(-l.endGap, 0, 0))))
       }
     }
   }
+}
+
+/** Yaw-only rotation that turns a label at p so its front (+Z) faces the user; its +X is then the viewer's right. */
+function yawFacing(cam: vec3, p: vec3): quat {
+  return quat.angleAxis(Math.atan2(cam.x - p.x, cam.z - p.z), vec3.up())
 }
 
 /**
