@@ -194,9 +194,9 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   }
 
   /**
-   * A thin part that can sit in front of part of a (centred) label: the labels in onlyFor hide while it really covers
-   * their text, i.e. the lines of sight to at least FRONT_MIN_HITS points of a 9 x 3 grid on the text's character box
-   * pass through it. cone: the mesh is a unit cone, tested by its true shape. Counts only while it is enabled.
+   * A part that can sit in front of part of a label: the labels in onlyFor hide while it really covers their text,
+   * i.e. the lines of sight to at least FRONT_MIN_HITS points of a 9 x 3 grid on the text's character box (placed on
+   * the text, which for an endGap label lies to one side of its anchor) pass through it. cone: the mesh is a unit cone, tested by its true shape. Counts only while it is enabled.
    */
   addTextOccluder(mesh: SceneObject, onlyFor: string[], cone: boolean = false): void {
     this.occluders.push({
@@ -235,6 +235,8 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     if (length < 1) return false
     let measured = false
     let textHalf: vec2 | null = null
+    let textCentre = target
+    let textLength = length
     for (const o of this.occluders) {
       if (o.onlyFor && o.onlyFor.indexOf(key) < 0) continue
       if (o.whileEnabled && !o.whileEnabled.isEnabledInHierarchy) continue
@@ -243,19 +245,22 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       if (!o.inFront) continue
       if (o.onText && !measured) {
         textHalf = this.textHalfSize(key)
+        textCentre = this.textCentre(key, cam)
+        textLength = cam.distance(textCentre)
         measured = true
       }
       const half = o.onText ? textHalf : null
-      const points = half ? platePoints(cam, target, half, FRONT_GRID_COLUMNS) : [target]
+      const points = half ? platePoints(cam, textCentre, half, FRONT_GRID_COLUMNS) : [target]
       const needed = half ? FRONT_MIN_HITS : 1
+      const along = half ? textLength : length
       const localCam = inv.multiplyPoint(cam)
       let hits = 0
       for (const p of points) {
         const localP = inv.multiplyPoint(p)
         const enter = o.cone ? segmentEntersUnitCone(localCam, localP) : segmentEntersUnitBox(localCam, localP)
         if (enter < 0) continue
-        const d = enter * length
-        if (d > 25 && length - d > 20 && ++hits >= needed) return true
+        const d = enter * along
+        if (d > 25 && along - d > 20 && ++hits >= needed) return true
       }
     }
     return false
@@ -292,6 +297,19 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
     const half = this.textHalfSize(key)
     if (!half) return p
     return p.add(yawFacing(cam, p).multiplyVec3(new vec3(-l.endGap + half.x, 0, 0)))
+  }
+
+  /**
+   * The middle of the label's text as shown now: the anchor for a centred label; for a label that ends at its anchor
+   * (endGap > 0) the text lies to the viewer's left of it, for one that starts there (endGap < 0) to the right.
+   */
+  private textCentre(key: string, cam: vec3): vec3 {
+    const l = this.labels[key]
+    if (l.endGap < 0) return this.labelCentre(key, cam)
+    const p = this.labelOrigin(key, cam)
+    const half = this.textHalfSize(key)
+    if (l.endGap === 0 || !half) return p
+    return p.add(yawFacing(cam, p).multiplyVec3(new vec3(-l.endGap - half.x, 0, 0)))
   }
 
   /** The anchor position, raised or lowered along its part for a label that slides to stay in a gap (sightThrough). */

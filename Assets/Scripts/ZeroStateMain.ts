@@ -77,6 +77,8 @@ const PRESSURE_LABEL_NEAR_PARTS = [
 ]
 /** The power and line-side labels end this far (cm) to the viewer's left of the feed riser centre (riser is 4 cm wide). */
 const FEED_LABEL_GAP_CM = 3.5
+/** Label keys of the two labels that end at the red feed riser. */
+const FEED_LABELS = ["power", LINE_SIDE_LABEL]
 /**
  * The pressure label starts this far (cm) to the viewer's right of the hose riser centre line (riser is 4 cm square,
  * about 5.6 cm wide seen corner-on), so its backing plate meets the riser from the front and from behind.
@@ -374,7 +376,13 @@ export class ZeroStateMain extends BaseScriptComponent {
       this.labelsUI.sightThrough("pressure", root, g.planeZ, g.gapY, g.minRise, g.maxRise)
       this.labelsUI.registerLabel("gravity", requireChild(root, PART.labelGravity), LABEL_TEXT.gravity)
       this.labelsUI.registerLabel(LINE_SIDE_LABEL, requireChild(root, PART.labelLineSide), LINE_SIDE_TEXT, FEED_LABEL_GAP_CM)
-      for (const name of LABEL_OCCLUDERS) this.labelsUI.addOccluder(requireChild(root, name))
+      for (const name of LABEL_OCCLUDERS) {
+        const part = requireChild(root, name)
+        this.labelsUI.addOccluder(part)
+        // The feed labels' text runs about 15 cm left of their riser, so a nearer solid part (the cylinder from the
+        // block station) can cover the text while the riser itself stays clear: check their real text too.
+        this.labelsUI.addTextOccluder(part, FEED_LABELS)
+      }
       this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
       this.labelsUI.addBehindOccluder(requireChild(root, GRAVITY_LABEL_BEHIND_BOX), ["gravity"], GRAVITY_PLATE_HALF_CM)
       // The far pressure label hides while a nearer part really covers its text: an arrow (true cone / shaft
