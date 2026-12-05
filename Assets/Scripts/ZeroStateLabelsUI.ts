@@ -1,8 +1,8 @@
 /**
  * ZeroStateLabelsUI — one short world-space label per energy part ("480 V live" ...).
- * A label is shown only while its energy is present AND the user is within showDistanceCm of it AND no solid
- * part (registered occluder box: disconnect, control box, valve body, block ...) blocks the straight line from the
- * user to it, so a far label never shows through a nearer part. The open frame is not an occluder.
+ * A label is shown only while its energy is present AND the user is within showDistanceCm of it AND no nearer part
+ * registered as a text occluder (machine bodies, frame beams, wall feed, energy lines) really covers its text, so a
+ * far label is never drawn over a nearer part.
  * Labels turn (yaw only) to face the user so they stay readable while walking around the press.
  * Each label has a soft, semi-transparent dark backing so it reads cleanly over light machine parts.
  * Exposes: registerLabel, sightThrough, addOccluder, addTextOccluder, addBehindOccluder, setLabelText, setEnergyPresent. Passive view; holds no training state.
@@ -72,6 +72,15 @@ const BEHIND_CHECK_CM = 300
 const FRONT_GRID_COLUMNS = 9
 /** Grid points of the text that must be covered before a part in front hides the label. */
 const FRONT_MIN_HITS = 2
+/** A part closer than this (cm) to the eye never hides a label (the user is reaching into it). */
+const NEAR_EYE_CM = 25
+/**
+ * A part must enter the line of sight at least this far (cm) in front of the text to hide it. Small, because the
+ * parts a label belongs to are left out of its occluders instead, so a nearer part just in front of the text counts.
+ */
+const TEXT_END_GAP_CM = 5
+/** The same for a single-point check (the anchor): the part must enter at least this far (cm) in front of it. */
+const POINT_END_GAP_CM = 20
 /** Samples along the part of a sight line inside a cone's bounding box. */
 const CONE_SAMPLES = 24
 /** A sliding label starts to follow its gap when the user is this far (cm) in front of the gap plane ... */
@@ -183,7 +192,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   }
 
   /**
-   * A solid part whose mesh is a unit primitive scaled to size (box, or a cylinder treated as its box).
+   * A box (unit primitive scaled to size) that hides labels while it is between the user and the label's anchor.
    * onlyFor limits it to some labels (e.g. an invisible box over a part that only one far label must not sit on).
    */
   addOccluder(mesh: SceneObject, onlyFor: string[] | null = null): void {
@@ -256,6 +265,9 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
         measured = true
       }
       const half = o.onText ? textHalf : null
+      // Quick reject: every grid point lies within the half diagonal of the text centre, so a part whose bounding
+      // sphere is farther than that from the centre line of sight cannot cover any of them.
+      if (half && segmentPointDistance(cam, textCentre, o.t.getWorldPosition()) > boundingRadius(o.t) + half.length) continue
       const points = half ? platePoints(cam, textCentre, half, FRONT_GRID_COLUMNS) : [target]
       const needed = half ? FRONT_MIN_HITS : 1
       const along = half ? textLength : length
@@ -266,7 +278,8 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
         const enter = segmentEntersShape(o.shape, localCam, localP)
         if (enter < 0) continue
         const d = enter * along
-        if (d > 25 && along - d > 20 && ++hits >= needed) return true
+        const endGap = half ? TEXT_END_GAP_CM : POINT_END_GAP_CM
+        if (d > NEAR_EYE_CM && along - d > endGap && ++hits >= needed) return true
       }
     }
     return false
@@ -365,6 +378,19 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       }
     }
   }
+}
+
+/** Radius (cm) of a sphere round the unit mesh of this transform, whatever its rotation. */
+function boundingRadius(t: Transform): number {
+  return t.getWorldScale().length / 2
+}
+
+/** Distance (cm) from p to the segment a->b. */
+function segmentPointDistance(a: vec3, b: vec3, p: vec3): number {
+  const ab = b.sub(a)
+  const len2 = ab.dot(ab)
+  const k = len2 > 0 ? Math.min(1, Math.max(0, p.sub(a).dot(ab) / len2)) : 0
+  return p.distance(a.add(ab.uniformScale(k)))
 }
 
 /** Yaw-only rotation that turns a label at p so its front (+Z) faces the user; its +X is then the viewer's right. */

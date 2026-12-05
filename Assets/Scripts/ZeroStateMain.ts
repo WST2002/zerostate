@@ -15,7 +15,7 @@ import {Interactable} from "InteractionKit.lspkg/Components/Interaction/Interact
 import {InteractableManipulation} from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation"
 import {ZeroStateAudioController} from "./ZeroStateAudioController"
 import {ZeroStateControlUI} from "./ZeroStateControlUI"
-import {ZeroStateLabelsUI} from "./ZeroStateLabelsUI"
+import {OccluderShape, ZeroStateLabelsUI} from "./ZeroStateLabelsUI"
 import {firstMaterial, makeInteractable, PART, requireChild} from "./ZeroStateSceneContracts"
 import {ENERGY_SOURCES, EnergySource, LineColor, ZeroStateState} from "./ZeroStateState"
 
@@ -36,20 +36,55 @@ export const LINE_SIDE_LABEL = "lineSide"
 
 /** Body materials that turn green once zero energy is verified (lines, locks, tags and the safety block keep their own). */
 const BODY_MATERIALS = ["ZS_Body", "ZS_Steel", "ZS_DarkMetal", "ZS_Yellow"]
-/** Solid body meshes a far label must not show through (the open frame beams are not listed on purpose). */
-const LABEL_OCCLUDERS = [
-  "DisconnectBody",
-  "ControlHousing",
-  "BallValveBody",
-  "HydraulicUnit",
+/**
+ * Every solid part of the press and the wall feed that can sit in front of a label: machine bodies, the open frame
+ * (columns, crown, bed, rails and trims), valve handle and bleed knob, disconnect lever, locks and tags (only while
+ * shown), the button rings and the wall feed. With the energy line segments (every mesh under the
+ * three line groups) they are the label occluders: a label hides while one of them really covers its text.
+ */
+const LABEL_SOLID_PARTS = [
+  "Bed",
+  "BaseRailF",
+  "BaseRailB",
+  "BedTrim",
+  "ColumnL",
+  "ColumnR",
+  "ColumnTrimL",
+  "ColumnTrimR",
+  "Crown",
+  "CrownTrimLow",
+  "CrownTrimHigh",
   "HydraulicCylinder",
+  "Rod",
+  "DriveMotor",
+  "FlywheelDisc",
   "Motor",
-  "RamMesh",
+  "MotorMount",
+  "HydraulicUnit",
+  "BlockBracket",
   "BlockMesh",
+  "RamMesh",
+  "ControlPost",
+  "ControlHousing",
+  "DisconnectBody",
+  "DisconnectBracket",
+  "BallValveBody",
+  "HandleArm",
+  "BleedStub",
+  "BleedKnobMesh",
+  "LeverArm",
+  "LeverGrip",
+  "PadlockBody",
+  "Tag",
+  "ValvePadlockBody",
+  "ValveTag",
+  "StopRing",
+  "TryStartRing",
+  "WallColumn",
   "WallFeedBox",
 ]
-/** The label occluders whose mesh is the unit cylinder (along local Y), tested by their round shape in the text check. */
-const ROUND_LABEL_OCCLUDERS = ["HydraulicCylinder", "Motor"]
+/** Mesh names of the round unit primitives, tested by their true shape (see OccluderShape). */
+const ROUND_MESHES: Record<string, OccluderShape> = {ZS_Cylinder: "cylinder", ZS_Cone: "cone"}
 /**
  * "450 kg suspended" never sits on the disconnect: it hides while this invisible box over the disconnect and its
  * bracket is in front of it (right side), or while the disconnect box itself is behind any part of its plate (left side).
@@ -58,29 +93,19 @@ const GRAVITY_LABEL_SHIELD = "DisconnectLabelShield"
 const GRAVITY_LABEL_BEHIND_BOX = "DisconnectBody"
 /** Half size (cm) of the "450 kg suspended" plate plus a margin, for the behind-the-label check. */
 const GRAVITY_PLATE_HALF_CM = new vec2(12, 2.5)
-/**
- * Parts that come between the user and the pressure label (at the back-left hose riser) when the user walks round to
- * the front-right: the right column, its trim and the red power cable (where it would read as the cable's label),
- * the crown beam and its trims, the ram rod, the left column, the disconnect and the red power feed. The label hides
- * while one of them really covers its text, so it is never drawn over a nearer part.
- */
-const PRESSURE_LABEL_NEAR_PARTS = [
-  "ColumnR",
-  "ColumnTrimR",
-  "PowerMotorCable",
-  "Crown",
-  "CrownTrimLow",
-  "CrownTrimHigh",
-  "Rod",
-  "ColumnL",
-  "DisconnectBody",
-  "PowerFeed",
-  "PowerFeedRun",
-]
 /** The power and line-side labels end this far (cm) to the viewer's left of the feed riser centre (riser is 4 cm wide). */
 const FEED_LABEL_GAP_CM = 3.5
-/** Label keys of the two labels that end at the red feed riser. */
-const FEED_LABELS = ["power", LINE_SIDE_LABEL]
+/** Every label key. */
+const LABEL_KEYS = ["power", LINE_SIDE_LABEL, "pressure", "gravity"]
+/**
+ * The parts a label belongs to and touches never hide it: the feed labels' red riser and feed run, the pressure
+ * label's hose riser, and the gravity label's ram and ram line (bar, arrows, shafts).
+ */
+function ownsLabelPart(key: string, partName: string, inGravityLine: boolean): boolean {
+  if (key === "power" || key === LINE_SIDE_LABEL) return (PART.powerLineSide as readonly string[]).indexOf(partName) >= 0
+  if (key === "pressure") return partName === "HoseRiser"
+  return partName === PART.ramMesh || inGravityLine
+}
 /**
  * The pressure label starts this far (cm) to the viewer's right of the hose riser centre line (riser is 4 cm square,
  * about 5.6 cm wide seen corner-on), so its backing plate meets the riser from the front and from behind.
@@ -378,26 +403,24 @@ export class ZeroStateMain extends BaseScriptComponent {
       this.labelsUI.sightThrough("pressure", root, g.planeZ, g.gapY, g.minRise, g.maxRise)
       this.labelsUI.registerLabel("gravity", requireChild(root, PART.labelGravity), LABEL_TEXT.gravity)
       this.labelsUI.registerLabel(LINE_SIDE_LABEL, requireChild(root, PART.labelLineSide), LINE_SIDE_TEXT, FEED_LABEL_GAP_CM)
-      for (const name of LABEL_OCCLUDERS) {
-        const part = requireChild(root, name)
-        this.labelsUI.addOccluder(part)
-        // The feed labels' text runs about 15 cm left of their riser, so a nearer solid part (the cylinder from the
-        // block station) can cover the text while the riser itself stays clear: check their real text too. Round
-        // parts by their true shape, so the corner of their box does not hide text that is in clear view.
-        const shape = ROUND_LABEL_OCCLUDERS.indexOf(name) >= 0 ? "cylinder" : "box"
-        this.labelsUI.addTextOccluder(part, FEED_LABELS, shape)
+      // One rule for every label: it hides while a nearer solid part or energy line really covers its text (round
+      // parts by their true shape), so a far label is never drawn over a nearer part; its own parts never hide it.
+      const parts: {obj: SceneObject; inGravityLine: boolean}[] = LABEL_SOLID_PARTS.map((name) => ({
+        obj: requireChild(root, name),
+        inGravityLine: false,
+      }))
+      for (const s of ENERGY_SOURCES) {
+        const group = this.lineGroups[s]
+        for (let i = 0; i < group.getChildrenCount(); i++) parts.push({obj: group.getChild(i), inGravityLine: s === "gravity"})
+      }
+      for (const p of parts) {
+        const rmv = p.obj.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+        if (!rmv || !rmv.mesh) continue
+        const labels = LABEL_KEYS.filter((key) => !ownsLabelPart(key, p.obj.name, p.inGravityLine))
+        this.labelsUI.addTextOccluder(p.obj, labels, ROUND_MESHES[rmv.mesh.name] ?? "box")
       }
       this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
       this.labelsUI.addBehindOccluder(requireChild(root, GRAVITY_LABEL_BEHIND_BOX), ["gravity"], GRAVITY_PLATE_HALF_CM)
-      // The far pressure label hides while a nearer part really covers its text: an arrow (true cone / shaft
-      // shape, only while shown), or a part of the press between the user and the riser from the front-right.
-      for (const a of this.gravityArrows) {
-        const cone = a.name.indexOf("GravityArrow") === 0
-        this.labelsUI.addTextOccluder(a, ["pressure"], cone ? "cone" : "box")
-      }
-      for (const name of PRESSURE_LABEL_NEAR_PARTS) {
-        this.labelsUI.addTextOccluder(requireChild(root, name), ["pressure"])
-      }
     }
     if (this.autoPlace) this.placeInFrontOfUser()
     this.ready = true
