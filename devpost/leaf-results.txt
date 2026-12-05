@@ -1,19 +1,18 @@
-ZeroState LEAF results — 2026-12-04 16:08 IST
+ZeroState LEAF results — 2026-12-05 11:17 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
-PASS zs1-stop-keeps-lines-red        (16:07:17)
-PASS zs2-disconnect-locks-power      (16:07:26)
-PASS zs3-pressure-valve-then-bleed   (16:07:39)
-PASS zs4-block-under-ram             (16:07:50)
-PASS zs5a-early-try-start-alarms     (16:08:01)
-PASS zs5b-zero-energy-verified       (16:08:15)
-PASS zs6-reset-trains-again          (16:08:35)
+PASS zs1-stop-keeps-lines-red
+PASS zs2-disconnect-locks-power
+PASS zs3-pressure-valve-then-bleed
+PASS zs4-block-under-ram
+PASS zs5a-early-try-start-alarms
+PASS zs5b-zero-energy-verified
+PASS zs6-reset-trains-again
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 5):
-- The three gravity arrows sit closer together (outer ones 18 cm from the centre) and the pressure label anchor is 4 cm further left; ZS3/ZS4 (pressure label text, arrows hidden after the block snaps) pass unchanged.
-- "450 kg suspended" sits on the front-left edge of the ram and also hides while the disconnect is directly behind its plate; ZS2 (gravity label visible after the disconnect is locked) and ZS5b (labels hidden at zero energy) pass unchanged.
-- The slot outline is light grey at rest (glow while held and green in the final state are unchanged); ZS4 (glow off after release) and ZS5b (final state) pass unchanged; the glow while held and the grey rest colour were checked by hand in the preview.
+Changes covered by this run (fix round 6):
+- The safety block material is now a bright orange (base colour 1.00, 0.55, 0.05; it was the same yellow as the control box). ZS5b (block keeps its own colour, not green, in the final state) passes unchanged; the orange hue was checked by hand in preview frames (block 21-27 degrees, yellow control box 41, clear-yellow trapped hose 55) on its bracket, while held, snapped, in the green final state and after RESET.
+- "450 kg suspended" now hides behind-the-plate only for the disconnect box itself (sampled on a 3 x 3 grid over the plate), while the larger shield box still hides it when the shield is in front of it. ZS2 (gravity label visible after the disconnect is locked) and ZS5b (labels hidden at zero energy) pass unchanged; the viewing angles were checked by hand in the preview.
 
 Notes: every scenario ran on the first request, no stalls.
-Logger: 0 error lines (E/F) in the Lens Studio log for the whole session (15:54-16:09).
+Logger: 0 error lines (E/F) in the Lens Studio log for the whole session.
