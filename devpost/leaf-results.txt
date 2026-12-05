@@ -1,4 +1,4 @@
-ZeroState LEAF results — 2026-12-05 13:23 IST
+ZeroState LEAF results — 2026-12-05 21:37 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
 PASS zs1-stop-keeps-lines-red
@@ -10,7 +10,8 @@ PASS zs5b-zero-energy-verified
 PASS zs6-reset-trains-again
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 8):
-- The "2,400 psi live / trapped" label now hides only while a nearer part really covers its text: the gravity arrows are tested by their real cone and shaft shape (only while shown), and the right column, its trim and the red power cable are tested too. The test uses the label's real character box ("trapped" is wider than "live") and needs at least 2 covered points. At the start view it stays shown when the head moves up to 25 cm right after STOP (10 cm after the valve), where the earlier plate test hid it at 7-10 cm; from the front-right it still hides behind the nearer arrows, and from further round (165,5,-130 / 185,0,-150) it hides instead of sitting on the right column and cable. ZS3 (pressure label text live / trapped) and ZS4 (block snap hides the arrows) pass unchanged; the angles were checked by hand in the preview.
+Changes covered by this run (fix round 9):
+- Layout only: the "2,400 psi live / trapped" label moved 14 cm lower and 2 cm right (towards the ram), so from the start view its text sits below the tip of the left gravity arrow instead of level with it. The occluder rule is unchanged. At the start view the label now stays shown for every head position checked from 50 cm left to 50 cm right, after STOP and after the valve; from the front-right and further round it still never sits over a nearer arrow, column or cable. ZS3 (pressure label text live / trapped) passes unchanged; the angles were checked by hand in the preview.
+- zs1: the first request timed out in the LEAF tool (same tool hang as QA round 10); the retry passed at once with no change to the Lens.
 
-Logger: 0 Lens error lines (E/F) from the final build; the only earlier E lines came from a temporary probe build (Text bounding box per-frame rate limit), fixed before these runs.
+Logger: 0 Lens error lines (E/F) from the final build.
