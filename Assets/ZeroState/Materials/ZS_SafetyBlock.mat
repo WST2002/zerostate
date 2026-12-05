@@ -81,7 +81,7 @@
       value: 0
     baseColor:
       typeIdx: 5
-      value: {x: 1.000000, y: 0.820000, z: 0.120000, w: 1.000000}
+      value: {x: 1.000000, y: 0.550000, z: 0.050000, w: 1.000000}
     baseTex:
       typeIdx: 9
       value:
