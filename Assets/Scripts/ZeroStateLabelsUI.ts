@@ -82,7 +82,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   @input
   @hint("Labels appear when the user is within this horizontal distance of the part, in cm")
   @widget(new SliderWidget(50, 400, 5))
-  showDistanceCm: number = 300
+  showDistanceCm: number = 350
 
   @input
   @hint("Text size of each label (font size)")

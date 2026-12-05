@@ -85,11 +85,12 @@ const PRESSURE_LABEL_GAP_CM = 3
 /**
  * Seen from the front, the pressure label sits in the gap between the left column top (y 132) and the crown beam
  * (y 140, front face z 5.6), machine-local cm. That gap is only 8 cm, so the label slides up or down its riser to keep
- * its text in it at any head height, staying above the ball valve and below the crown. gapY is a little above the
- * gap's middle because a line of sight that falls towards the label must also clear the back edge of the 10 cm deep
- * column top.
+ * its text in it at any head height, staying on the riser above the ball valve. A lower head looks up through the gap,
+ * so the label rises: +14 cm keeps it in the gap for a head 25 cm below the start eye height. gapY is a little above
+ * the gap's middle because a line of sight that falls towards the label must also clear the back edge of the 10 cm
+ * deep column top.
  */
-const PRESSURE_SIGHT_GAP = {planeZ: 5.6, gapY: 136.8, minRise: -7, maxRise: 7}
+const PRESSURE_SIGHT_GAP = {planeZ: 5.6, gapY: 136.8, minRise: -7, maxRise: 14}
 /** Subtrees that are not machine body: energy lines, locks, slot marker, control discs and UI. */
 const NOT_BODY = [
   PART.powerLine,
