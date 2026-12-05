@@ -42,12 +42,17 @@ type SightGap = {
   maxRise: number
 }
 /**
+ * Shape of a unit mesh inside [-0.5, 0.5]^3: a box; a cone (apex at local +Y, base radius 0.5 at local -Y); or a
+ * cylinder (along local Y, radius 0.5). Round shapes are tested by their true shape, not their box.
+ */
+export type OccluderShape = "box" | "cone" | "cylinder"
+/**
  * onlyFor: label keys this occluder hides (null = every label).
  * inFront: hides them while it is between the user and the label.
  * onText: the in-front check runs through a 9 x 3 grid on the label's text as it is shown now (its real character box,
  * so "trapped" counts wider than "live") instead of only its centre, and hides the label only when at least
  * FRONT_MIN_HITS of those points are covered, so a part that merely touches a corner of the text does not hide it.
- * cone: the mesh is a unit cone (apex at local +Y, base radius 0.5 at local -Y), tested by its true shape, not its box.
+ * shape: the unit mesh's shape (see OccluderShape).
  * whileEnabled: only counts while this SceneObject is enabled in the hierarchy (e.g. arrows that come and go).
  * behindHalfSize: when set, it hides them while it sits behind any part of the label plate (half width, half
  * height in cm) on the line of sight.
@@ -57,7 +62,7 @@ type Occluder = {
   onlyFor: string[] | null
   inFront: boolean
   onText: boolean
-  cone: boolean
+  shape: OccluderShape
   whileEnabled: SceneObject | null
   behindHalfSize: vec2 | null
 }
@@ -187,7 +192,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       onlyFor,
       inFront: true,
       onText: false,
-      cone: false,
+      shape: "box",
       whileEnabled: null,
       behindHalfSize: null
     })
@@ -196,15 +201,16 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
   /**
    * A part that can sit in front of part of a label: the labels in onlyFor hide while it really covers their text,
    * i.e. the lines of sight to at least FRONT_MIN_HITS points of a 9 x 3 grid on the text's character box (placed on
-   * the text, which for an endGap label lies to one side of its anchor) pass through it. cone: the mesh is a unit cone, tested by its true shape. Counts only while it is enabled.
+   * the text, which for an endGap label lies to one side of its anchor) pass through it. shape: a round unit mesh
+   * (cone, cylinder) is tested by its true shape, not its box. Counts only while it is enabled.
    */
-  addTextOccluder(mesh: SceneObject, onlyFor: string[], cone: boolean = false): void {
+  addTextOccluder(mesh: SceneObject, onlyFor: string[], shape: OccluderShape = "box"): void {
     this.occluders.push({
       t: mesh.getTransform(),
       onlyFor,
       inFront: true,
       onText: true,
-      cone,
+      shape,
       whileEnabled: mesh,
       behindHalfSize: null
     })
@@ -220,7 +226,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       onlyFor,
       inFront: false,
       onText: false,
-      cone: false,
+      shape: "box",
       whileEnabled: null,
       behindHalfSize: plateHalfSize
     })
@@ -257,7 +263,7 @@ export class ZeroStateLabelsUI extends BaseScriptComponent {
       let hits = 0
       for (const p of points) {
         const localP = inv.multiplyPoint(p)
-        const enter = o.cone ? segmentEntersUnitCone(localCam, localP) : segmentEntersUnitBox(localCam, localP)
+        const enter = segmentEntersShape(o.shape, localCam, localP)
         if (enter < 0) continue
         const d = enter * along
         if (d > 25 && along - d > 20 && ++hits >= needed) return true
@@ -399,6 +405,35 @@ function platePoints(cam: vec3, target: vec3, half: vec2, columns: number): vec3
 function segmentEntersUnitBox(a: vec3, b: vec3): number {
   const range = segmentUnitBoxRange(a, b)
   return range ? range[0] : -1
+}
+
+/** Segment a->b (local space) against the unit mesh of the given shape: entry interpolant in [0, 1], or -1. */
+function segmentEntersShape(shape: OccluderShape, a: vec3, b: vec3): number {
+  if (shape === "cone") return segmentEntersUnitCone(a, b)
+  if (shape === "cylinder") return segmentEntersUnitCylinder(a, b)
+  return segmentEntersUnitBox(a, b)
+}
+
+/**
+ * Segment a->b (local space) against the unit cylinder inside [-0.5, 0.5]^3 (axis along y, radius 0.5): entry
+ * interpolant in [0, 1], or -1 when it misses. The box range clips it to the cylinder's height; inside that range
+ * the first point with x^2 + z^2 <= 0.25 is solved exactly.
+ */
+function segmentEntersUnitCylinder(a: vec3, b: vec3): number {
+  const range = segmentUnitBoxRange(a, b)
+  if (!range) return -1
+  const dx = b.x - a.x
+  const dz = b.z - a.z
+  const qa = dx * dx + dz * dz
+  const qb = 2 * (a.x * dx + a.z * dz)
+  const qc = a.x * a.x + a.z * a.z - 0.25
+  if (qa < 1e-12) return qc <= 0 ? range[0] : -1
+  const disc = qb * qb - 4 * qa * qc
+  if (disc < 0) return -1
+  const root = Math.sqrt(disc)
+  const t0 = Math.max(range[0], (-qb - root) / (2 * qa))
+  const t1 = Math.min(range[1], (-qb + root) / (2 * qa))
+  return t0 <= t1 ? t0 : -1
 }
 
 /**

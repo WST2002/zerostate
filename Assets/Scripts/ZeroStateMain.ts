@@ -48,6 +48,8 @@ const LABEL_OCCLUDERS = [
   "BlockMesh",
   "WallFeedBox",
 ]
+/** The label occluders whose mesh is the unit cylinder (along local Y), tested by their round shape in the text check. */
+const ROUND_LABEL_OCCLUDERS = ["HydraulicCylinder", "Motor"]
 /**
  * "450 kg suspended" never sits on the disconnect: it hides while this invisible box over the disconnect and its
  * bracket is in front of it (right side), or while the disconnect box itself is behind any part of its plate (left side).
@@ -380,8 +382,10 @@ export class ZeroStateMain extends BaseScriptComponent {
         const part = requireChild(root, name)
         this.labelsUI.addOccluder(part)
         // The feed labels' text runs about 15 cm left of their riser, so a nearer solid part (the cylinder from the
-        // block station) can cover the text while the riser itself stays clear: check their real text too.
-        this.labelsUI.addTextOccluder(part, FEED_LABELS)
+        // block station) can cover the text while the riser itself stays clear: check their real text too. Round
+        // parts by their true shape, so the corner of their box does not hide text that is in clear view.
+        const shape = ROUND_LABEL_OCCLUDERS.indexOf(name) >= 0 ? "cylinder" : "box"
+        this.labelsUI.addTextOccluder(part, FEED_LABELS, shape)
       }
       this.labelsUI.addOccluder(requireChild(root, GRAVITY_LABEL_SHIELD), ["gravity"])
       this.labelsUI.addBehindOccluder(requireChild(root, GRAVITY_LABEL_BEHIND_BOX), ["gravity"], GRAVITY_PLATE_HALF_CM)
@@ -389,7 +393,7 @@ export class ZeroStateMain extends BaseScriptComponent {
       // shape, only while shown), or a part of the press between the user and the riser from the front-right.
       for (const a of this.gravityArrows) {
         const cone = a.name.indexOf("GravityArrow") === 0
-        this.labelsUI.addTextOccluder(a, ["pressure"], cone)
+        this.labelsUI.addTextOccluder(a, ["pressure"], cone ? "cone" : "box")
       }
       for (const name of PRESSURE_LABEL_NEAR_PARTS) {
         this.labelsUI.addTextOccluder(requireChild(root, name), ["pressure"])
