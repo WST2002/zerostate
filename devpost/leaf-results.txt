@@ -1,16 +1,16 @@
-ZeroState LEAF results — 2026-12-06 00:03 IST
+ZeroState LEAF results — 2026-12-06 01:52 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
-PASS zs1-stop-keeps-lines-red (3.9 s)
+PASS zs1-stop-keeps-lines-red (3.5 s)
 PASS zs2-disconnect-locks-power (2.0 s)
-PASS zs3-pressure-valve-then-bleed (6.5 s)
-PASS zs4-block-under-ram (5.2 s)
+PASS zs3-pressure-valve-then-bleed (6.4 s)
+PASS zs4-block-under-ram (5.0 s)
 PASS zs5a-early-try-start-alarms (3.1 s)
-PASS zs5b-zero-energy-verified (6.2 s)
-PASS zs6-reset-trains-again (9.1 s)
+PASS zs5b-zero-energy-verified (5.5 s)
+PASS zs6-reset-trains-again (8.1 s)
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 12):
-- "480 V live" and "Line side live" now also hide while a nearer solid part of the machine (the hydraulic cylinder, the motor, the ram, the block, the control box ...) really covers their text, checked on a grid over the text itself (which ends at the red feed riser), not only at the riser. From the safety block station the text no longer shows through the cylinder. Everywhere else they show as before.
+Changes covered by this run (fix round 13):
+- In the check of whether a nearer part covers the text of "480 V live" / "Line side live", the round parts (the hydraulic cylinder and the motor) now count by their real round shape instead of their box. From the front-left the labels no longer hide when only the corner of the cylinder's box, not the cylinder itself, is in front of their text. From the safety block station they still hide behind the cylinder.
 
 Logger: 0 Lens error lines (E/F).
