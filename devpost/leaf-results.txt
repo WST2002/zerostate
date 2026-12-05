@@ -1,4 +1,4 @@
-ZeroState LEAF results — 2026-12-05 11:17 IST
+ZeroState LEAF results — 2026-12-05 12:23 IST
 Lens Studio 5.25.1, Specs preview (Preview 1), all scenarios (ZS1..ZS6), run one by one through the LEAF tools (LEAF panel), with the Headless Preview closed first. Auto Run OFF.
 
 PASS zs1-stop-keeps-lines-red
@@ -10,9 +10,9 @@ PASS zs5b-zero-energy-verified
 PASS zs6-reset-trains-again
 SUMMARY passed=7 failed=0
 
-Changes covered by this run (fix round 6):
-- The safety block material is now a bright orange (base colour 1.00, 0.55, 0.05; it was the same yellow as the control box). ZS5b (block keeps its own colour, not green, in the final state) passes unchanged; the orange hue was checked by hand in preview frames (block 21-27 degrees, yellow control box 41, clear-yellow trapped hose 55) on its bracket, while held, snapped, in the green final state and after RESET.
-- "450 kg suspended" now hides behind-the-plate only for the disconnect box itself (sampled on a 3 x 3 grid over the plate), while the larger shield box still hides it when the shield is in front of it. ZS2 (gravity label visible after the disconnect is locked) and ZS5b (labels hidden at zero energy) pass unchanged; the viewing angles were checked by hand in the preview.
+Changes covered by this run (fix round 7):
+- While the three gravity arrows are shown, the "2,400 psi live / trapped" label also hides when an arrow (shaft or head) is between the user and any point of a 3 x 3 grid on its plate, so from the front-right it is no longer drawn over the nearer centre arrow. The arrows stop counting once they are hidden (block snapped). ZS3 (pressure label text live / trapped) and ZS4 (block snap hides the arrows) pass unchanged; the angles (front-right bands, start view after STOP, after the valve, after the block) were checked by hand in the preview.
+- Placement text only: the brief and the eyeHeightCm hint now say the press base is placed 1.6 m below eye level for every trainee, not on the real floor. No behaviour change.
 
-Notes: every scenario ran on the first request, no stalls.
-Logger: 0 error lines (E/F) in the Lens Studio log for the whole session.
+Notes: the first zs1 request timed out right after Preview 1 was resumed (no result; the LEAF plugin logged "Scenario run cancelled"); the repeat request passed. Every other scenario ran on the first request.
+Logger: 0 Lens error lines (E/F) for the session; the only E line is that LEAF plugin cancel message.
