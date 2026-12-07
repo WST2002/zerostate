@@ -2,7 +2,7 @@
 
 **The machine is OFF. Is it safe?** A lockout/tagout trainer for Snap Spectacles.
 
-**Demo video (2:36):** https://youtu.be/oG8q84RYGyY
+**Demo video (2:26):** https://youtu.be/zc5N7mmJyJA
 
 ![After STOP: the press is quiet, but three energy lines are still live](devpost/screenshots/02-start-view-after-stop.png)
 
