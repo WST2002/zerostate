@@ -57,7 +57,7 @@ The energy lines, labels, locks and the safety-block slot are a separate layer f
 | With all three safe, Try start turns the machine green | `ZS5b_ZeroEnergyVerified` |
 | RESET after Zero energy verified brings back the running press | `ZS6_ResetTrainsAgain` |
 
-The latest run is in [`devpost/leaf-results.txt`](devpost/leaf-results.txt). To run them yourself, use the LEAF panel, or turn on **Auto Run** on the `ZeroStateScenarioClient` component of the `LeafIndex` object and start the preview; the Logger then prints `ZS_LEAF PASS` per scenario and a summary. ZS4 grabs the block with a real LEAF hand and drags it to its slot under the ram. It also checks the edges of the release rule by placing the block at exact distances (25 cm and 16 cm away: no snap; 14 cm away and 20 cm too high: snaps).
+The latest run is in [`devpost/leaf-results.txt`](devpost/leaf-results.txt). To run them yourself, use the LEAF panel, or turn on **Auto Run** on the `ZeroStateScenarioClient` component of the `LeafIndex` object and start the preview; the Logger then prints `ZS_LEAF PASS` per scenario and a summary (turn **Auto Run** off again afterwards; it is off in the saved project). ZS4 grabs the block with a real LEAF hand and drags it to its slot under the ram. It also checks the edges of the release rule by placing the block at exact distances (25 cm and 16 cm away: no snap; 14 cm away and 20 cm too high: snaps).
 
 - **Assets:** the press is built only from primitive shapes and simple materials. The six sound effects (motor hum, low pulse, clunk, hiss, thud, alarm) were synthesized for this project.
 
