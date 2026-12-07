@@ -3,7 +3,7 @@ import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {getProbe, ZeroStateLeafInteractor} from "./ZeroStateLeafInteractor"
 
-/** 4. Dropping the block under the ram turns the ram line grey. */
+/** 4. Dragging the block under the ram turns the ram line grey. */
 @component
 export class ZS4_BlockUnderRam extends Scenario {
   async run(): Promise<void> {
@@ -22,7 +22,8 @@ export class ZS4_BlockUnderRam extends Scenario {
     await sleep(600)
     expect(p.isBlockOnBracket()).toBe(true)
     const slot = p.getSlotWorldPosition()
-    // Released 25 cm away (horizontally): no snap, slides back to the bracket, ram still live.
+    // Boundary checks of the same release rule (onBlockReleased), placing the block at exact distances:
+    // released 25 cm away horizontally: no snap, slides back to the bracket, ram still live.
     p.dropBlockAt(slot.add(new vec3(25, 0, 0)))
     await sleep(100)
     expect(p.isBlockSnapped()).toBe(false)
@@ -37,6 +38,14 @@ export class ZS4_BlockUnderRam extends Scenario {
     // Released 14 cm away horizontally and 20 cm too high: still snaps under the ram.
     p.dropBlockAt(slot.add(new vec3(10, 20, 9.8)))
     await sleep(100)
+    expect(p.isBlockSnapped()).toBe(true)
+    // Fresh run for the real placement.
+    await ix.resetAndStop(p)
+    expect(p.isBlockOnBracket()).toBe(true)
+    expect(p.getLineColor("gravity")).toBe("red")
+    // Real LEAF grab carries the block to its slot and releases it there: it snaps under the ram.
+    const released = await ix.dragBlockToSlot(p)
+    expect(released !== null).toBe(true)
     expect(p.isBlockSnapped()).toBe(true)
     expect(p.getBlockWorldPosition().distance(p.getSlotWorldPosition()) < 0.5).toBe(true)
     expect(p.getLineColor("gravity")).toBe("grey")

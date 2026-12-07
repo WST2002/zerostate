@@ -1,7 +1,7 @@
 /**
  * ZeroStateProbe — test-only view of ZeroStateMain for the LEAF scenarios.
  * Reads the trainer's internal state (phase, source states, timers, materials) and offers one automation hook,
- * dropBlockAt, because LEAF's mocked hand ray cannot steer the safety block to an exact point.
+ * dropBlockAt, used by ZS4 for exact-distance boundary checks of the block release rule.
  * Production code never uses this file; ZeroStateMain itself has no test getters.
  */
 import {ZeroStateAudioController} from "../Scripts/ZeroStateAudioController"
