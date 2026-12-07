@@ -634,7 +634,7 @@ export class ZeroStateMain extends BaseScriptComponent {
     if (!m) return
     let c = this.safeColor
     if (color === "red") c = this.liveColor
-    else if (color === "amber") c = this.trappedColor
+    else if (color === "yellow") c = this.trappedColor
     else if (color === "green") c = this.verifiedColor
     m.mainPass.baseColor = new vec4(c.x * intensity, c.y * intensity, c.z * intensity, 1)
   }
@@ -718,7 +718,7 @@ export class ZeroStateMain extends BaseScriptComponent {
     this.applyLineSide(this.state.getSource("power") === "live" && this.isLineFlashing("power") ? flash : pulse)
     for (const s of ENERGY_SOURCES) {
       const color = this.state.lineColor(s)
-      if (color !== "red" && color !== "amber") continue
+      if (color !== "red" && color !== "yellow") continue
       if (this.isLineFlashing(s)) {
         // Early Try start or wrong order: the line flashes red, fast.
         this.applyLineColor(s, "red", flash)

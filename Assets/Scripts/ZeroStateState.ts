@@ -10,7 +10,7 @@ export const ENERGY_SOURCES: EnergySource[] = ["power", "pressure", "gravity"]
 export type MachinePhase = "running" | "stopped" | "complete"
 /** live = energised, trapped = isolated but still stored (pressure only), safe = zero energy. */
 export type SourceState = "live" | "trapped" | "safe"
-export type LineColor = "hidden" | "red" | "amber" | "grey" | "green"
+export type LineColor = "hidden" | "red" | "yellow" | "grey" | "green"
 
 export type TryStartResult = {accepted: boolean; liveSources: EnergySource[]}
 
@@ -87,7 +87,7 @@ export class ZeroStateState {
     if (this.phase === "complete") return "green"
     const s = this.sources[source]
     if (s === "safe") return "grey"
-    if (s === "trapped") return "amber"
+    if (s === "trapped") return "yellow"
     return "red"
   }
 }

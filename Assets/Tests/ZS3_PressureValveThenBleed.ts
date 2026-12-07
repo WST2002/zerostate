@@ -4,7 +4,7 @@ import {sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {getProbe, ZeroStateLeafInteractor} from "./ZeroStateLeafInteractor"
 import {isGrey} from "./ZeroStateProbe"
 
-/** 3. Closing the pressure valve turns its line amber; only the bleed valve turns it grey. */
+/** 3. Closing the pressure valve turns its line yellow; only the bleed valve turns it grey. */
 @component
 export class ZS3_PressureValveThenBleed extends Scenario {
   async run(): Promise<void> {
@@ -27,7 +27,7 @@ export class ZS3_PressureValveThenBleed extends Scenario {
     expect(p.isWrongOrderWarning()).toBe(false)
     expect(p.getLabelText("pressure")).toBe("2,400 psi live")
     await ix.pinch("BallValve")
-    expect(p.getLineColor("pressure")).toBe("amber")
+    expect(p.getLineColor("pressure")).toBe("yellow")
     // Trapped reads as a clear yellow, not the orange of the safety block (ratios: the line pulses 0.6-1.0 bright).
     const trapped = p.getLineMaterialColor("pressure")
     expect(trapped !== null && trapped.x > 0.2 && trapped.y > trapped.x * 0.75 && trapped.z < trapped.y * 0.4).toBe(true)
@@ -36,7 +36,7 @@ export class ZS3_PressureValveThenBleed extends Scenario {
     // Other actions do not release trapped pressure.
     await ix.pinch("Disconnect")
     await sleep(500)
-    expect(p.getLineColor("pressure")).toBe("amber")
+    expect(p.getLineColor("pressure")).toBe("yellow")
     await ix.pinch("BleedValve")
     expect(p.getLineColor("pressure")).toBe("grey")
     expect(isGrey(p.getLineMaterialColor("pressure"))).toBe(true)
