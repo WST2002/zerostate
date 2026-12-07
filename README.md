@@ -94,7 +94,7 @@ devpost/              design brief and preview screenshots
 
 ## Starting point
 
-The project starts from the Lens Studio SPECS Base Template with the Spectacles Interaction Kit, UI Kit, Motion and LEAF packages. Everything else was made during the hackathon.
+The project starts from the Lens Studio SPECS Base Template and the packages that came with it: Spectacles Interaction Kit, UI Kit, Icons, Motion, Bitmoji 3D, LEAF and the two Lens Studio preview agent packages. Everything else was made during the hackathon.
 
 ## Note
 
