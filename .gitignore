@@ -42,3 +42,6 @@ leaf_plugin_settings.json
 
 # Lens Studio writes an LFS .gitattributes; this repo keeps assets as normal files
 .gitattributes
+
+# Local only
+/.claude/
