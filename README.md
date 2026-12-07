@@ -16,12 +16,12 @@ New maintenance technicians and ITI students mostly practise on unplugged classr
 
 ZeroState puts a hydraulic press in front of you at real size and shows its hidden energy on the machine itself.
 
-1. **Pinch STOP.** The flywheel stops and the motor goes quiet, but three red lines keep pulsing: the 480 V power cable, the 2,400 psi pressure hose and the 450 kg ram on top. A short label on each part names the energy.
+1. **Pinch STOP.** The flywheel stops and the motor goes quiet, but three red lines appear and keep pulsing: the 480 V power cable, the 2,400 psi pressure hose and the 450 kg ram on top. A short label on each part names the energy.
 2. **Walk around the machine** and make each source safe, like on a real job:
    - **Power:** pinch the disconnect. The lever drops, and a padlock and tag appear. The cable from the disconnect to the motor turns grey. The wall feed stays red with a *Line side live* label, because the lock only isolates what is downstream of it.
    - **Pressure:** close the ball valve. The line turns **yellow**, because the pressure is still trapped. Only the bleed valve brings it to grey. Bleed first, and the bleed valve refuses with *Close valve first*.
    - **Gravity:** grab the orange safety block and place it under the ram. It snaps into place within 15 cm of its slot, the ram settles onto it (gap under 0.5 cm, checked by LEAF), the ram line turns grey and the arrows disappear.
-3. **Try start to verify.** If any source is still live, the alarm sounds, that line flashes red and a short line says what is still live. With all three safe, nothing moves and the machine turns green: *Zero energy verified · Training simulation.* Pinch **RESET** to train again.
+3. **Try start to verify.** If any source is still live, the alarm sounds, every live line flashes red and a short line says what is still live. With all three safe, nothing moves and the machine turns green: *Zero energy verified · Training simulation.* Pinch **RESET** to train again.
 
 Your hands stay free to pinch and grab the parts themselves, and the danger is shown exactly where you will put your hands. That is why it is built for glasses and not for a phone.
 
